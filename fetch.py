@@ -119,6 +119,62 @@ def _read_lines(fp):
     return out
 
 
+def _stats(lines):
+    nums = []
+    for ln in lines:
+        p = ln.split(",")
+        try:
+            nums.append((float(p[1]), float(p[2])))
+        except Exception:
+            pass
+    spreads = [a - b for a, b in nums]
+    return {
+        "ticks": len(lines),
+        "first_tick": lines[0][:23] if lines else None,
+        "last_tick": lines[-1][:23] if lines else None,
+        "open": nums[0][1] if nums else None,
+        "close": nums[-1][0] if nums else None,
+        "low": min(b for a, b in nums) if nums else None,
+        "high": max(a for a, b in nums) if nums else None,
+        "avg_spread": round(sum(spreads) / len(spreads), 4) if spreads else None,
+    }
+
+
+def rebuild(sym):
+    """从 data 目录全量扫描，重建 status（大批量回补后使用，避免并发写冲突）。"""
+    pref = "%s_" % sym
+    try:
+        files = sorted(fn for fn in os.listdir(DATA)
+                       if fn.startswith(pref) and fn.endswith(".csv.gz"))
+    except Exception:
+        files = []
+    days = {}
+    for i, fn in enumerate(files, 1):
+        d = fn[len(pref):-7]
+        fp = os.path.join(DATA, fn)
+        lines = _read_lines(fp)
+        st = _stats(lines)
+        st["date"] = d
+        st["symbol"] = sym
+        st["file"] = fn
+        st["bytes"] = os.path.getsize(fp)
+        st["status"] = "done"
+        days[d] = st
+        if i % 200 == 0:
+            print("  已扫描 %d/%d" % (i, len(files)), flush=True)
+    out = {
+        "symbol": sym,
+        "days": days,
+        "updated_utc": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+        "days_on_disk": len(days),
+        "ticks_total": sum(v.get("ticks", 0) for v in days.values()),
+        "coverage": [min(days), max(days)] if days else [],
+    }
+    with open(status_path(sym), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print("[%s] 重建完成：%d 天，%s tick" % (sym, len(days), format(out["ticks_total"], ",")), flush=True)
+
+
 def do_day(d, sym):
     key = d.strftime("%Y-%m-%d")
     pref = "%s_" % sym
@@ -283,12 +339,18 @@ def main():
         b = datetime.date.fromisoformat(args[1])
         targets = [a + datetime.timedelta(days=i) for i in range((b - a).days + 1)]
     migrate_legacy()
+    if os.environ.get("REBUILD") == "1":
+        for sym in SYMBOLS:
+            rebuild(sym)
+        return
+    no_status = os.environ.get("NO_STATUS") == "1"
     grand = 0
     for sym in SYMBOLS:
         print("=== %s：%d 天 ===" % (sym, len(targets)), flush=True)
         recs = [do_day(d, sym) for d in targets]
         prune(sym)
-        update_status(sym, recs)
+        if not no_status:
+            update_status(sym, recs)
         n = len([r for r in recs if r])
         grand += n
         print("=== %s 完成 %d 天 ===" % (sym, n), flush=True)

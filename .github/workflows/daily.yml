@@ -6,27 +6,32 @@ on:
   workflow_dispatch:
     inputs:
       from_date:
-        description: "起始日期 YYYY-MM-DD（留空=昨天）"
+        description: "起始日期 YYYY-MM-DD"
         required: false
       to_date:
-        description: "结束日期 YYYY-MM-DD（留空=与起始相同）"
+        description: "结束日期 YYYY-MM-DD"
         required: false
       symbols:
         description: "品种，逗号分隔，留空为全部三种"
+        required: false
+      nostatus:
+        description: "分片模式填 1：不写状态文件，避免并行回补时冲突"
+        required: false
+      rebuild:
+        description: "重建模式填 1：扫描 data 全量重建 status"
+        required: false
+      keep_days:
+        description: "保留天数，回补填 0 表示不清理"
         required: false
 
 permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: gold-tick
-  cancel-in-progress: false
-
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -37,11 +42,15 @@ jobs:
       - name: Fetch tick data
         env:
           SYMBOLS: ${{ github.event.inputs.symbols || 'XAUUSD,BRENTCMDUSD,LIGHTCMDUSD' }}
-          FETCH_GAP: "1.0"
-          KEEP_DAYS: "120"
+          NO_STATUS: ${{ github.event.inputs.nostatus }}
+          REBUILD: ${{ github.event.inputs.rebuild }}
+          FETCH_GAP: "0.5"
+          KEEP_DAYS: ${{ github.event.inputs.keep_days || '120' }}
         run: |
-          echo "品种: $SYMBOLS"
-          if [ -n "${{ inputs.from_date }}" ] && [ -n "${{ inputs.to_date }}" ]; then
+          echo "品种=$SYMBOLS 区间=${{ inputs.from_date }}~${{ inputs.to_date }} nostatus=$NO_STATUS rebuild=$REBUILD keep=$KEEP_DAYS"
+          if [ "$REBUILD" = "1" ]; then
+            python fetch.py
+          elif [ -n "${{ inputs.from_date }}" ] && [ -n "${{ inputs.to_date }}" ]; then
             python fetch.py "${{ inputs.from_date }}" "${{ inputs.to_date }}"
           elif [ -n "${{ inputs.from_date }}" ]; then
             python fetch.py "${{ inputs.from_date }}"
@@ -55,14 +64,20 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "无新增数据"
-          else
-            git commit -m "data: tick through $(date -u +%Y-%m-%d)"
-            git push origin HEAD:main
+            echo "无新增数据"; exit 0
           fi
+          git commit -q -m "data: ${{ inputs.from_date }}~${{ inputs.to_date }} ${{ inputs.symbols }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet; then
+              echo "推送成功（第 $i 次）"; exit 0
+            fi
+            echo "冲突重试 $i"; sleep 12
+          done
+          echo "推送失败"; exit 1
 
       - name: Summary
         if: always()
         run: |
-          ls -lh data 2>/dev/null | tail -5 || true
+          ls data/*.csv.gz 2>/dev/null | wc -l | xargs echo "仓库文件数:"
+          du -sh data 2>/dev/null || true
           ls status_*.json 2>/dev/null || true
