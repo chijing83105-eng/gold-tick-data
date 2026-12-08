@@ -1,0 +1,31 @@
+{
+ "days": {
+  "2026-12-07": {
+   "date": "2026-12-07",
+   "symbol": "LIGHTCMDUSD",
+   "ticks": 108257,
+   "hours_ok": 23,
+   "hours_nodata": 0,
+   "hours_fail": [
+    8
+   ],
+   "first_tick": "2026-12-07 00:00:00.383",
+   "last_tick": "2026-12-07 23:59:50.871",
+   "open": 82.974,
+   "close": 81.196,
+   "low": 81.084,
+   "high": 84.855,
+   "avg_spread": 0.05,
+   "bytes": 706528,
+   "status": "partial"
+  }
+ },
+ "symbol": "LIGHTCMDUSD",
+ "updated_utc": "2026-12-08 04:10:35",
+ "days_on_disk": 1,
+ "ticks_total": 108257,
+ "coverage": [
+  "2026-12-07",
+  "2026-12-07"
+ ]
+}
