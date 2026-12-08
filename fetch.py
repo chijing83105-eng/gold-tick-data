@@ -104,6 +104,21 @@ def decode(raw, d, h):
     return out
 
 
+def _read_lines(fp):
+    """读回已有 CSV 的数据行（不含表头），原样保留以便合并。"""
+    out = []
+    try:
+        with gzip.open(fp, "rt", encoding="utf-8") as f:
+            f.readline()
+            for line in f:
+                line = line.rstrip("\n")
+                if line:
+                    out.append(line)
+    except Exception:
+        return []
+    return out
+
+
 def do_day(d, sym):
     key = d.strftime("%Y-%m-%d")
     pref = "%s_" % sym
@@ -118,13 +133,28 @@ def do_day(d, sym):
             prev = {}
     if prev.get("status") == "done" and os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
         print("[%s] %s 已完成，跳过" % (sym, key), flush=True)
+
         return None
-    if os.path.exists(out_path):
+
+    # 上次只是部分小时失败 → 只补那些小时，避免重跑整天
+    only_hours = None
+    if (prev.get("status") == "partial" and prev.get("hours_fail")
+            and os.path.exists(out_path) and os.path.getsize(out_path) > 1000):
+        only_hours = sorted(set(int(h) for h in prev["hours_fail"]))
+        print("[%s] %s 只补失败小时 %s" % (sym, key, only_hours), flush=True)
+    elif os.path.exists(out_path):
         print("[%s] %s 上次不完整，重新抓取" % (sym, key), flush=True)
+
+    prev_fail = set(int(h) for h in (prev.get("hours_fail") or [])) if only_hours else set()
     rows, ok, nodata, fail = [], [], [], []
     hs = hours_of_day(d, sym)
-    print("[%s] %s 开始，%d 个小时" % (sym, key, len(hs)), flush=True)
+    target = set(only_hours) if only_hours else set(hs)
+    print("[%s] %s 开始，%d 个小时" % (sym, key, len(target)), flush=True)
     for h in hs:
+        if h not in target:
+            if h not in prev_fail:
+                ok.append(h)
+            continue
         url = URL.format(sym=sym, y=d.year, m0=d.month - 1, d=d.day, h=h)
         code, raw = fetch_hour(url)
         if code == 404:
@@ -147,33 +177,53 @@ def do_day(d, sym):
         if h != hs[-1]:
             time.sleep(GAP)
 
-    rows.sort()
+    # 合并：已有行去掉被重抓的小时，再并入新行，按时间戳排序去重
+    if only_hours:
+        keep = [ln for ln in _read_lines(out_path) if int(ln[11:13]) not in set(only_hours)]
+        merged = {}
+        for ln in keep:
+            merged[ln[:23]] = ln
+        for r in rows:
+            merged[r[0]] = "%s,%.3f,%.3f,%.6f,%.6f" % r
+        lines = [merged[k] for k in sorted(merged)]
+    else:
+        rows.sort()
+        lines = ["%s,%.3f,%.3f,%.6f,%.6f" % r for r in rows]
+
     os.makedirs(DATA, exist_ok=True)
     with gzip.open(out_path, "wt", encoding="utf-8", newline="") as f:
         f.write("timestamp,ask,bid,ask_volume,bid_volume\n")
-        for r in rows:
-            f.write("%s,%.3f,%.3f,%.6f,%.6f\n" % r)
+        for ln in lines:
+            f.write(ln + "\n")
 
-    spreads = [r[1] - r[2] for r in rows]
+    # 汇总统计从最终文件重算，保证 partial 合并后口径一致
+    nums = []
+    for ln in lines:
+        p = ln.split(",")
+        try:
+            nums.append((float(p[1]), float(p[2])))
+        except Exception:
+            pass
+    spreads = [a - b for a, b in nums]
     rec = {
         "date": key,
         "symbol": sym,
-        "ticks": len(rows),
+        "ticks": len(lines),
         "hours_ok": len(ok),
         "hours_nodata": len(nodata),
         "hours_fail": fail,
-        "first_tick": rows[0][0] if rows else None,
-        "last_tick": rows[-1][0] if rows else None,
-        "open": rows[0][2] if rows else None,
-        "close": rows[-1][1] if rows else None,
-        "low": min(r[2] for r in rows) if rows else None,
-        "high": max(r[1] for r in rows) if rows else None,
+        "first_tick": lines[0][:23] if lines else None,
+        "last_tick": lines[-1][:23] if lines else None,
+        "open": nums[0][1] if nums else None,
+        "close": nums[-1][0] if nums else None,
+        "low": min(b for a, b in nums) if nums else None,
+        "high": max(a for a, b in nums) if nums else None,
         "avg_spread": round(sum(spreads) / len(spreads), 4) if spreads else None,
         "bytes": os.path.getsize(out_path),
         "status": "partial" if fail else "done",
     }
     print("[%s] %s 完成：%d tick，%d 小时有数据，%d 休市，%d 失败"
-          % (sym, key, len(rows), len(ok), len(nodata), len(fail)), flush=True)
+          % (sym, key, len(lines), len(ok), len(nodata), len(fail)), flush=True)
     return rec
 
 
