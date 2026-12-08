@@ -118,7 +118,7 @@ jobs:
             -t tick -f csv -v \
             --batch-size 8 --batch-pause 600 \
             --retries 3 --rate-limit-retries 10 \
-            --retry-on-empty --no-fail-after-retries 2>&1 | tail -25
+            --no-fail-after-retries 2>&1 | tail -25
           echo "--- 原始产物 ---"
           ls download/*.csv 2>/dev/null | wc -l
           du -sh download 2>/dev/null || true
