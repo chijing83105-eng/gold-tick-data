@@ -1,0 +1,63 @@
+name: daily-gold-tick
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: "起始日期 YYYY-MM-DD（留空=昨天）"
+        required: false
+      to_date:
+        description: "结束日期 YYYY-MM-DD（留空=与起始相同）"
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: gold-tick
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch tick data
+        env:
+          FETCH_GAP: "2.5"
+          KEEP_DAYS: "120"
+        run: |
+          if [ -n "${{ inputs.from_date }}" ] && [ -n "${{ inputs.to_date }}" ]; then
+            python fetch.py "${{ inputs.from_date }}" "${{ inputs.to_date }}"
+          elif [ -n "${{ inputs.from_date }}" ]; then
+            python fetch.py "${{ inputs.from_date }}"
+          else
+            python fetch.py
+          fi
+
+      - name: Commit
+        run: |
+          git config user.name "gold-tick-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无新增数据"
+          else
+            git commit -m "data: tick through $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          ls -lh data 2>/dev/null | tail -5 || true
+          test -f status.json && python -m json.tool status.json | head -30 || echo "无 status.json"
