@@ -1,0 +1,95 @@
+name: tick-fill
+
+on:
+  workflow_dispatch:
+    inputs:
+      instrument:
+        description: "dukascopy-node 品种 id（lightcmdusd / brentcmdusd / xauusd）"
+        required: true
+        default: "lightcmdusd"
+      symbol:
+        description: "输出文件名前缀（LIGHTCMDUSD / BRENTCMDUSD / XAUUSD）"
+        required: true
+        default: "LIGHTCMDUSD"
+      from_date:
+        description: "起始日期 YYYY-MM-DD（UTC）"
+        required: true
+        default: "2023-12-01"
+      to_date:
+        description: "结束日期 YYYY-MM-DD（UTC，含）"
+        required: true
+        default: "2023-12-31"
+
+permissions:
+  contents: write
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dukascopy-node
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund
+
+      - name: Fetch ticks with volumes
+        env:
+          INST: ${{ inputs.instrument }}
+          FROM: ${{ inputs.from_date }}
+          TO: ${{ inputs.to_date }}
+        run: |
+          mkdir -p download
+          npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
+            -t tick -f csv -v \
+            --batch-size 5 --batch-pause 1500 \
+            --retries 3 --rate-limit-retries 6 \
+            --retry-on-empty --no-fail-after-retries 2>&1 | tail -30
+          echo "=== 下载产物 ==="
+          ls -la download/ | head -10
+          du -sh download/ || true
+
+      - name: Convert to archive format
+        env:
+          SYM: ${{ inputs.symbol }}
+        run: |
+          python convert_node_csv.py --src download --symbol "$SYM" --out data/tick
+
+      - name: Commit
+        run: |
+          git config user.name "tick-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/tick convert_node_csv.py 2>/dev/null || git add data/tick
+          if git diff --cached --quiet; then
+            echo "无新增数据"; exit 0
+          fi
+          N=$(ls data/tick/*.csv.gz 2>/dev/null | wc -l)
+          git commit -q -m "tick: ${{ inputs.symbol }} ${{ inputs.from_date }}~${{ inputs.to_date }} (with volumes, $N files)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet; then
+              echo "推送成功（第 $i 次）"; exit 0
+            fi
+            echo "冲突重试 $i"; sleep 10
+          done
+          echo "推送失败"; exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "生成文件数: $(ls data/tick/*.csv.gz 2>/dev/null | wc -l)"
+          du -sh data/tick 2>/dev/null || true
+          for f in $(ls data/tick/*.csv.gz 2>/dev/null | head -2); do
+            echo "--- $f ---"
+            zcat "$f" | head -3
+            zcat "$f" | wc -l
+          done
