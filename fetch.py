@@ -260,6 +260,21 @@ def do_day(d, sym):
         rows.sort()
         lines = ["%s,%.3f,%.3f,%.6f,%.6f" % r for r in rows]
 
+    # 整日无数据：早期年份 Dukascopy 会返回 200 但内容为空，不能写空文件污染仓库
+    if not lines:
+        if os.path.exists(out_path):
+            try:
+                os.remove(out_path)
+            except Exception:
+                pass
+        print("[%s] %s 无有效行情（%d 小时全空），跳过不写文件"
+              % (sym, key, len(target)), flush=True)
+        return {
+            "date": key, "symbol": sym, "ticks": 0,
+            "hours_ok": 0, "hours_nodata": len(nodata), "hours_fail": fail,
+            "status": "nodata",
+        }
+
     os.makedirs(DATA, exist_ok=True)
     with gzip.open(out_path, "wt", encoding="utf-8", newline="") as f:
         f.write("timestamp,ask,bid,ask_volume,bid_volume\n")
