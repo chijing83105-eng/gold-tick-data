@@ -1,37 +1,71 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 Dukascopy 官方 feed 按日拉取 XAUUSD tick，输出与本地归档一致的 CSV.gz。
+"""从 Dukascopy 官方 feed 按日拉取 tick，输出与本地归档一致的 CSV.gz。
+
+支持多品种（环境变量 SYMBOLS，逗号分隔）：
+    XAUUSD        现货黄金 XAU/USD
+    BRENTCMDUSD   布伦特原油 BRENT.CMD/USD
+    LIGHTCMDUSD   WTI 轻质原油 LIGHT.CMD/USD
 
 运行环境：GitHub Actions（境外 IP，不受本地 DNS 污染与出口限流影响）
 
 输出：
-    data/XAUUSD_YYYY-MM-DD.csv.gz   timestamp,ask,bid,ask_volume,bid_volume
-    status.json                     每日覆盖、tick 数、校验结果
+    data/<SYMBOL>_YYYY-MM-DD.csv.gz   timestamp,ask,bid,ask_volume,bid_volume
+    status_<SYMBOL>.json              每日覆盖、tick 数、校验结果
+    （旧 status.json 首次运行自动迁移为 status_XAUUSD.json）
 
 用法：
-    python fetch.py                 # 昨天（UTC）
-    python fetch.py 2026-12-07      # 指定日期
-    python fetch.py 2026-12-01 2026-12-07   # 区间补齐
+    python fetch.py                          # 所有品种，昨天+前天（UTC）
+    python fetch.py 2026-12-07               # 指定日期
+    python fetch.py 2026-12-01 2026-12-07    # 区间补齐
+    SYMBOLS=BRENTCMDUSD python fetch.py      # 只跑布伦特
 """
 import os, sys, gzip, json, lzma, struct, time, datetime, urllib.request, urllib.error
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-URL = "https://datafeed.dukascopy.com/datafeed/XAUUSD/{y}/{m0:02d}/{d:02d}/{h:02d}h_ticks.bi5"
+URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y}/{m0:02d}/{d:02d}/{h:02d}h_ticks.bi5"
 POINT = 1000.0
 GAP = float(os.environ.get("FETCH_GAP", "1.0"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "120"))
+SYMBOLS = [s.strip().upper() for s in os.environ.get("SYMBOLS", "XAUUSD").split(",") if s.strip()]
 DATA = "data"
-STATUS = "status.json"
+
+# 各品种的交易小时（UTC）。留空则为 24 小时全扫，404 视为休市。
+# 原油 CFD 与黄金同属 Dukascopy 的 CMD 类，周末窗口基本一致；
+# 为防漏数据，原油默认全扫，跑满一周后再按实测收窄。
+HOURS = {
+    "XAUUSD": None,
+    "BRENTCMDUSD": None,
+    "LIGHTCMDUSD": None,
+}
 
 
-def hours_of_day(d):
-    wd = d.weekday()          # 0=周一
-    if wd == 5:               # 周六：仅周五收盘尾巴
-        return [0, 1, 2]
-    if wd == 6:               # 周日：晚间开盘
-        return [21, 22, 23]
+def hours_of_day(d, sym):
+    custom = HOURS.get(sym)
+    if custom is not None:
+        return custom
+    if sym == "XAUUSD":
+        wd = d.weekday()          # 0=周一
+        if wd == 5:               # 周六：仅周五收盘尾巴
+            return [0, 1, 2]
+        if wd == 6:               # 周日：晚间开盘
+            return [21, 22, 23]
+        return list(range(24))
     return list(range(24))
+
+
+def status_path(sym):
+    if sym == "XAUUSD":
+        return "status.json"
+    return "status_%s.json" % sym
+
+
+def migrate_legacy():
+    """旧版单品种 status.json → status_XAUUSD.json（一次性）。"""
+    if os.path.exists("status.json") and not os.path.exists("status_XAUUSD.json"):
+        os.replace("status.json", "status_XAUUSD.json")
+        print("迁移 status.json -> status_XAUUSD.json", flush=True)
 
 
 def fetch_hour(url, retries=6):
@@ -70,26 +104,28 @@ def decode(raw, d, h):
     return out
 
 
-def do_day(d):
+def do_day(d, sym):
     key = d.strftime("%Y-%m-%d")
-    out_path = os.path.join(DATA, "XAUUSD_%s.csv.gz" % key)
+    pref = "%s_" % sym
+    out_path = os.path.join(DATA, "%s%s.csv.gz" % (pref, key))
+    st_path = status_path(sym)
     prev = {}
-    if os.path.exists(STATUS):
+    if os.path.exists(st_path):
         try:
-            with open(STATUS, encoding="utf-8") as f:
+            with open(st_path, encoding="utf-8") as f:
                 prev = json.load(f).get("days", {}).get(key, {})
         except Exception:
             prev = {}
     if prev.get("status") == "done" and os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
-        print("%s 已完成，跳过" % key, flush=True)
+        print("[%s] %s 已完成，跳过" % (sym, key), flush=True)
         return None
     if os.path.exists(out_path):
-        print("%s 上次不完整，重新抓取" % key, flush=True)
+        print("[%s] %s 上次不完整，重新抓取" % (sym, key), flush=True)
     rows, ok, nodata, fail = [], [], [], []
-    hs = hours_of_day(d)
-    print("%s 开始，%d 个小时" % (key, len(hs)), flush=True)
+    hs = hours_of_day(d, sym)
+    print("[%s] %s 开始，%d 个小时" % (sym, key, len(hs)), flush=True)
     for h in hs:
-        url = URL.format(y=d.year, m0=d.month - 1, d=d.day, h=h)
+        url = URL.format(sym=sym, y=d.year, m0=d.month - 1, d=d.day, h=h)
         code, raw = fetch_hour(url)
         if code == 404:
             nodata.append(h)
@@ -106,7 +142,8 @@ def do_day(d):
             continue
         ok.append(h)
         rows.extend(part)
-        print("  %02dh %d 条" % (h, len(part)), flush=True)
+        if part:
+            print("  %02dh %d 条" % (h, len(part)), flush=True)
         if h != hs[-1]:
             time.sleep(GAP)
 
@@ -120,6 +157,7 @@ def do_day(d):
     spreads = [r[1] - r[2] for r in rows]
     rec = {
         "date": key,
+        "symbol": sym,
         "ticks": len(rows),
         "hours_ok": len(ok),
         "hours_nodata": len(nodata),
@@ -134,20 +172,21 @@ def do_day(d):
         "bytes": os.path.getsize(out_path),
         "status": "partial" if fail else "done",
     }
-    print("%s 完成：%d tick，%d 小时有数据，%d 休市，%d 失败"
-          % (key, len(rows), len(ok), len(nodata), len(fail)), flush=True)
+    print("[%s] %s 完成：%d tick，%d 小时有数据，%d 休市，%d 失败"
+          % (sym, key, len(rows), len(ok), len(nodata), len(fail)), flush=True)
     return rec
 
 
-def prune():
+def prune(sym):
     if KEEP_DAYS <= 0:
         return
+    pref = "%s_" % sym
     cutoff = datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)
     for fn in sorted(os.listdir(DATA)):
-        if not (fn.startswith("XAUUSD_") and fn.endswith(".csv.gz")):
+        if not (fn.startswith(pref) and fn.endswith(".csv.gz")):
             continue
         try:
-            d = datetime.date.fromisoformat(fn[7:-7])
+            d = datetime.date.fromisoformat(fn[len(pref):-7])
         except ValueError:
             continue
         if d < cutoff:
@@ -155,27 +194,30 @@ def prune():
             print("清理旧文件 %s" % fn, flush=True)
 
 
-def update_status(recs):
+def update_status(sym, recs):
+    st_path = status_path(sym)
     st = {}
-    if os.path.exists(STATUS):
-        with open(STATUS, encoding="utf-8") as f:
+    if os.path.exists(st_path):
+        with open(st_path, encoding="utf-8") as f:
             st = json.load(f)
     days = st.setdefault("days", {})
     for r in recs:
         if r:
             days[r["date"]] = r
-    # 以磁盘实际文件为准，剔除已清理的条目
-    on_disk = {fn[7:-7]: fn for fn in os.listdir(DATA) if fn.startswith("XAUUSD_") and fn.endswith(".csv.gz")}
+    pref = "%s_" % sym
+    on_disk = {fn[len(pref):-7]: fn for fn in os.listdir(DATA)
+               if fn.startswith(pref) and fn.endswith(".csv.gz")}
     days = {k: v for k, v in days.items() if k in on_disk}
     for k in on_disk:
         if k not in days:
-            days[k] = {"date": k, "file": on_disk[k], "status": "unknown"}
+            days[k] = {"date": k, "symbol": sym, "file": on_disk[k], "status": "unknown"}
+    st["symbol"] = sym
     st["days"] = days
     st["updated_utc"] = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
     st["days_on_disk"] = len(days)
     st["ticks_total"] = sum(v.get("ticks", 0) for v in days.values())
     st["coverage"] = [min(days), max(days)] if days else []
-    with open(STATUS, "w", encoding="utf-8") as f:
+    with open(st_path, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=1)
 
 
@@ -190,10 +232,17 @@ def main():
         a = datetime.date.fromisoformat(args[0])
         b = datetime.date.fromisoformat(args[1])
         targets = [a + datetime.timedelta(days=i) for i in range((b - a).days + 1)]
-    recs = [do_day(d) for d in targets]
-    prune()
-    update_status(recs)
-    print("完成", len([r for r in recs if r]), "天", flush=True)
+    migrate_legacy()
+    grand = 0
+    for sym in SYMBOLS:
+        print("=== %s：%d 天 ===" % (sym, len(targets)), flush=True)
+        recs = [do_day(d, sym) for d in targets]
+        prune(sym)
+        update_status(sym, recs)
+        n = len([r for r in recs if r])
+        grand += n
+        print("=== %s 完成 %d 天 ===" % (sym, n), flush=True)
+    print("全部完成，共 %d 个品种日" % grand, flush=True)
 
 
 if __name__ == "__main__":
