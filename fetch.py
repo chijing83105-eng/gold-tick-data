@@ -19,7 +19,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 URL = "https://datafeed.dukascopy.com/datafeed/XAUUSD/{y}/{m0:02d}/{d:02d}/{h:02d}h_ticks.bi5"
 POINT = 1000.0
-GAP = float(os.environ.get("FETCH_GAP", "2.5"))
+GAP = float(os.environ.get("FETCH_GAP", "1.0"))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "120"))
 DATA = "data"
 STATUS = "status.json"
@@ -34,15 +34,15 @@ def hours_of_day(d):
     return list(range(24))
 
 
-def fetch_hour(url, retries=4):
+def fetch_hour(url, retries=6):
     """返回 (status, bytes)。status: 200 有数据 / 404 休市 / 0 失败"""
-    waits = [0, 10, 30, 60]
+    waits = [0, 8, 15, 25, 40, 60]
     for i in range(retries):
         if waits[i]:
             time.sleep(waits[i])
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with urllib.request.urlopen(req, timeout=35) as r:
                 return 200, r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -73,9 +73,18 @@ def decode(raw, d, h):
 def do_day(d):
     key = d.strftime("%Y-%m-%d")
     out_path = os.path.join(DATA, "XAUUSD_%s.csv.gz" % key)
-    if os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
-        print("%s 已存在，跳过" % key, flush=True)
+    prev = {}
+    if os.path.exists(STATUS):
+        try:
+            with open(STATUS, encoding="utf-8") as f:
+                prev = json.load(f).get("days", {}).get(key, {})
+        except Exception:
+            prev = {}
+    if prev.get("status") == "done" and os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
+        print("%s 已完成，跳过" % key, flush=True)
         return None
+    if os.path.exists(out_path):
+        print("%s 上次不完整，重新抓取" % key, flush=True)
     rows, ok, nodata, fail = [], [], [], []
     hs = hours_of_day(d)
     print("%s 开始，%d 个小时" % (key, len(hs)), flush=True)
@@ -174,7 +183,7 @@ def main():
     today = datetime.date.today()
     args = sys.argv[1:]
     if not args:
-        targets = [today - datetime.timedelta(days=1)]
+        targets = [today - datetime.timedelta(days=2), today - datetime.timedelta(days=1)]
     elif len(args) == 1:
         targets = [datetime.date.fromisoformat(args[0])]
     else:
