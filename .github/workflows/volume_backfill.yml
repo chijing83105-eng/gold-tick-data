@@ -1,0 +1,146 @@
+name: volume-backfill
+
+# 目的：把 2010-2026 三品种的全部 tick 重抓一遍（带成交量），
+# 按 UTC 日历日切成 data/duka_daily 同格式的 .csv.gz，作为 artifact 上传。
+# 不在仓库里提交任何数据文件（仓库装不下），由 74 侧 collect_vol.py 并发拉取。
+
+on:
+  workflow_dispatch:
+    inputs:
+      year_from:
+        description: "起始年（含）"
+        required: true
+        default: "2010"
+      year_to:
+        description: "结束年（含）"
+        required: true
+        default: "2026"
+      symbols:
+        description: "逗号分隔，XAUUSD,BRENTCMDUSD,LIGHTCMDUSD"
+        required: true
+        default: "XAUUSD,BRENTCMDUSD,LIGHTCMDUSD"
+      chunk:
+        description: "切片粒度：quarter 或 half 或 year"
+        required: true
+        default: "quarter"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: volume-backfill
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+      count: ${{ steps.gen.outputs.count }}
+    steps:
+      - id: gen
+        env:
+          YF: ${{ inputs.year_from }}
+          YT: ${{ inputs.year_to }}
+          SYMS: ${{ inputs.symbols }}
+          CHUNK: ${{ inputs.chunk }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, datetime
+          yf = int(os.environ['YF']); yt = int(os.environ['YT'])
+          chunk = (os.environ.get('CHUNK') or 'quarter').strip().lower()
+          inst = {'XAUUSD': 'xauusd', 'BRENTCMDUSD': 'brentcmdusd', 'LIGHTCMDUSD': 'lightcmdusd'}
+          today = datetime.date.today()
+          inc = []
+          for s in os.environ['SYMS'].split(','):
+              s = s.strip().upper()
+              if s not in inst:
+                  continue
+              for y in range(yf, yt + 1):
+                  if chunk == 'year':
+                      segs = [(1, 12)]
+                  elif chunk == 'half':
+                      segs = [(1, 6), (7, 12)]
+                  else:
+                      segs = [(1, 3), (4, 6), (7, 9), (10, 12)]
+                  for (m0, m1) in segs:
+                      d0 = datetime.date(y, m0, 1)
+                      if m1 == 12:
+                          d1 = datetime.date(y, 12, 31)
+                      else:
+                          d1 = datetime.date(y, m1 + 1, 1) - datetime.timedelta(days=1)
+                      if d0 > today:
+                          continue
+                      if d1 > today:
+                          d1 = today
+                      tag = '%d_%02d-%02d' % (y, m0, m1)
+                      inc.append({'sym': s, 'inst': inst[s], 'tag': tag,
+                                  'frm': d0.isoformat(), 'to': d1.isoformat()})
+          print('matrix=' + json.dumps({'include': inc}, separators=(',', ':')))
+          print('count=%d' % len(inc))
+          PY
+
+  fetch:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dukascopy-node
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund
+
+      - name: Fetch ticks with volumes
+        env:
+          INST: ${{ matrix.inst }}
+          FROM: ${{ matrix.frm }}
+          TO: ${{ matrix.to }}
+        run: |
+          set -o pipefail
+          mkdir -p download out
+          echo "== $INST $FROM ~ $TO =="
+          npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
+            -t tick -f csv -v \
+            --batch-size 4 --batch-pause 1000 \
+            --retries 3 --rate-limit-retries 8 \
+            --retry-on-empty --no-fail-after-retries 2>&1 | tail -25
+          echo "--- 原始产物 ---"
+          ls download/*.csv 2>/dev/null | wc -l
+          du -sh download 2>/dev/null || true
+
+      - name: Convert to archive format
+        env:
+          SYM: ${{ matrix.sym }}
+        run: |
+          python convert_node_csv.py --src download --symbol "$SYM" --out out --force
+          echo "--- 转换后 ---"
+          ls out/*.csv.gz 2>/dev/null | wc -l
+          du -sh out 2>/dev/null || true
+          for f in $(ls out/*.csv.gz 2>/dev/null | head -2); do
+            echo "### $f"; zcat "$f" | head -3; zcat "$f" | wc -l
+          done
+          rm -rf download
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vol-${{ matrix.sym }}-${{ matrix.tag }}
+          path: out/*.csv.gz
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 7
