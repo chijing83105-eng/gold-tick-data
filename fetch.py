@@ -21,12 +21,14 @@
     SYMBOLS=BRENTCMDUSD python fetch.py      # 只跑布伦特
 """
 import os, sys, gzip, json, lzma, struct, time, datetime, urllib.request, urllib.error
+import concurrent.futures as cf
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y}/{m0:02d}/{d:02d}/{h:02d}h_ticks.bi5"
 POINT = 1000.0
 GAP = float(os.environ.get("FETCH_GAP", "1.0"))
+WORKERS = max(1, int(os.environ.get("WORKERS", "1")))
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "120"))
 SYMBOLS = [s.strip().upper() for s in os.environ.get("SYMBOLS", "XAUUSD").split(",") if s.strip()]
 DATA = "data"
@@ -204,15 +206,23 @@ def do_day(d, sym):
     prev_fail = set(int(h) for h in (prev.get("hours_fail") or [])) if only_hours else set()
     rows, ok, nodata, fail = [], [], [], []
     hs = hours_of_day(d, sym)
-    target = set(only_hours) if only_hours else set(hs)
-    print("[%s] %s 开始，%d 个小时" % (sym, key, len(target)), flush=True)
-    for h in hs:
-        if h not in target:
-            if h not in prev_fail:
-                ok.append(h)
-            continue
-        url = URL.format(sym=sym, y=d.year, m0=d.month - 1, d=d.day, h=h)
-        code, raw = fetch_hour(url)
+    target = sorted(set(only_hours)) if only_hours else hs
+    print("[%s] %s 开始，%d 个小时（并发 %d）" % (sym, key, len(target), WORKERS), flush=True)
+
+    def _job(h):
+        return h, fetch_hour(URL.format(sym=sym, y=d.year, m0=d.month - 1, d=d.day, h=h))
+
+    if WORKERS > 1 and len(target) > 1:
+        with cf.ThreadPoolExecutor(WORKERS) as ex:
+            results = list(ex.map(_job, target))
+    else:
+        results = []
+        for i, h in enumerate(target):
+            results.append(_job(h))
+            if i != len(target) - 1:
+                time.sleep(GAP)
+
+    for h, (code, raw) in sorted(results, key=lambda x: x[0]):
         if code == 404:
             nodata.append(h)
             continue
@@ -228,10 +238,14 @@ def do_day(d, sym):
             continue
         ok.append(h)
         rows.extend(part)
-        if part:
+        if part and WORKERS <= 1:
             print("  %02dh %d 条" % (h, len(part)), flush=True)
-        if h != hs[-1]:
-            time.sleep(GAP)
+
+    # 非重试路径下，未被抓取的小时视为上次已成功
+    if only_hours:
+        for h in hs:
+            if h not in target and h not in prev_fail:
+                ok.append(h)
 
     # 合并：已有行去掉被重抓的小时，再并入新行，按时间戳排序去重
     if only_hours:

@@ -23,6 +23,9 @@ on:
       keep_days:
         description: "保留天数，回补填 0 表示不清理"
         required: false
+      workers:
+        description: "单日内并发抓取线程数，默认 1"
+        required: false
 
 permissions:
   contents: write
@@ -45,6 +48,7 @@ jobs:
           NO_STATUS: ${{ github.event.inputs.nostatus }}
           REBUILD: ${{ github.event.inputs.rebuild }}
           FETCH_GAP: "0.5"
+          WORKERS: ${{ github.event.inputs.workers || '1' }}
           KEEP_DAYS: ${{ github.event.inputs.keep_days || '120' }}
         run: |
           echo "品种=$SYMBOLS 区间=${{ inputs.from_date }}~${{ inputs.to_date }} nostatus=$NO_STATUS rebuild=$REBUILD keep=$KEEP_DAYS"
