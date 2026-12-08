@@ -3,13 +3,10 @@
   "2026-12-07": {
    "date": "2026-12-07",
    "symbol": "BRENTCMDUSD",
-   "ticks": 80300,
-   "hours_ok": 22,
+   "ticks": 83762,
+   "hours_ok": 24,
    "hours_nodata": 0,
-   "hours_fail": [
-    0,
-    18
-   ],
+   "hours_fail": [],
    "first_tick": "2026-12-07 01:00:00.641",
    "last_tick": "2026-12-07 21:59:59.181",
    "open": 91.782,
@@ -17,14 +14,14 @@
    "low": 89.392,
    "high": 93.525,
    "avg_spread": 0.0506,
-   "bytes": 482854,
-   "status": "partial"
+   "bytes": 504865,
+   "status": "done"
   }
  },
  "symbol": "BRENTCMDUSD",
- "updated_utc": "2026-12-08 03:51:51",
+ "updated_utc": "2026-12-08 04:15:34",
  "days_on_disk": 1,
- "ticks_total": 80300,
+ "ticks_total": 83762,
  "coverage": [
   "2026-12-07",
   "2026-12-07"
