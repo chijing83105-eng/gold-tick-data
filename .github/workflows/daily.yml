@@ -1,4 +1,4 @@
-name: daily-gold-tick
+name: daily-tick
 
 on:
   schedule:
@@ -6,10 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       from_date:
-        description: "起始日期 YYYY-MM-DD（留空=昨天）"
+        description: "起始日期 YYYY-MM-DD（留空=前天起）"
         required: false
       to_date:
-        description: "结束日期 YYYY-MM-DD（留空=与起始相同）"
+        description: "结束日期 YYYY-MM-DD（留空=昨天）"
+        required: false
+      symbols:
+        description: "品种，逗号分隔，留空为全部三种"
         required: false
 
 permissions:
@@ -17,13 +20,19 @@ permissions:
   actions: write
 
 concurrency:
-  group: gold-tick
+  group: tick-data
   cancel-in-progress: false
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        symbol: [XAUUSD, BRENTCMDUSD, LIGHTCMDUSD]
+    env:
+      SYM: ${{ matrix.symbol }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,9 +40,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Skip if symbol not requested
+        id: gate
+        run: |
+          WANT="${{ github.event.inputs.symbols }}"
+          if [ -z "$WANT" ]; then echo "run=1" >> $GITHUB_OUTPUT; exit 0; fi
+          case ",$WANT," in
+            *",$SYM,"*) echo "run=1" >> $GITHUB_OUTPUT ;;
+            *) echo "run=0" >> $GITHUB_OUTPUT; echo "$SYM 未在请求列表中，跳过" ;;
+          esac
+
       - name: Fetch tick data
+        if: steps.gate.outputs.run == '1'
         env:
-          FETCH_GAP: "1.0"
+          SYMBOLS: ${{ matrix.symbol }}
+          FETCH_GAP: "0.6"
           KEEP_DAYS: "120"
         run: |
           if [ -n "${{ inputs.from_date }}" ] && [ -n "${{ inputs.to_date }}" ]; then
@@ -44,20 +65,30 @@ jobs:
             python fetch.py
           fi
 
-      - name: Commit
+      - name: Commit and push
+        if: steps.gate.outputs.run == '1'
         run: |
-          git config user.name "gold-tick-bot"
+          git config user.name "tick-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "无新增数据"
-          else
-            git commit -m "data: tick through $(date -u +%Y-%m-%d)"
-            git push
+            echo "无新增数据"; exit 0
           fi
+          git commit -m "data: ${SYM} through $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet; then
+              echo "推送成功（第 $i 次）"; exit 0
+            fi
+            echo "推送冲突，重试 $i"; sleep 6
+          done
+          echo "推送失败"; exit 1
 
       - name: Summary
-        if: always()
+        if: always() && steps.gate.outputs.run == '1'
         run: |
-          ls -lh data 2>/dev/null | tail -5 || true
-          test -f status.json && python -m json.tool status.json | head -30 || echo "无 status.json"
+          ls -lh "data/${SYM}_"*.csv.gz 2>/dev/null | tail -3 || true
+          test -f "status_${SYM}.json" && python -c "
+import json,sys
+s=json.load(open('status_${SYM}.json'))
+print('品种',s.get('symbol'),'| 天数',s.get('days_on_disk'),'| tick',f\"{s.get('ticks_total',0):,}\",'| 区间',s.get('coverage'))
+" || echo "无 status_${SYM}.json"
