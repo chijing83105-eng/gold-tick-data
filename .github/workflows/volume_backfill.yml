@@ -50,6 +50,7 @@ jobs:
           yf = int(os.environ['YF']); yt = int(os.environ['YT'])
           chunk = (os.environ.get('CHUNK') or 'quarter').strip().lower()
           inst = {'XAUUSD': 'xauusd', 'BRENTCMDUSD': 'brentcmdusd', 'LIGHTCMDUSD': 'lightcmdusd'}
+          mind = {'XAUUSD': '2010-01-01', 'BRENTCMDUSD': '2010-11-15', 'LIGHTCMDUSD': '2010-11-15'}
           today = datetime.date.today()
           inc = []
           for s in os.environ['SYMS'].split(','):
@@ -69,7 +70,7 @@ jobs:
                           d1 = datetime.date(y, 12, 31)
                       else:
                           d1 = datetime.date(y, m1 + 1, 1) - datetime.timedelta(days=1)
-                      if d0 > today:
+                      if d0 > today or d1.isoformat() < mind.get(s, '0000-01-01'):
                           continue
                       if d1 > today:
                           d1 = today
