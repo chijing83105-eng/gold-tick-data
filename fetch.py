@@ -27,8 +27,9 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y}/{m0:02d}/{d:02d}/{h:02d}h_ticks.bi5"
 POINT = 1000.0
-GAP = float(os.environ.get("FETCH_GAP", "1.0"))
+GAP = float(os.environ.get("FETCH_GAP", "0.2"))
 WORKERS = max(1, int(os.environ.get("WORKERS", "1")))
+NO_STATUS = os.environ.get("NO_STATUS") == "1"
 KEEP_DAYS = int(os.environ.get("KEEP_DAYS", "120"))
 SYMBOLS = [s.strip().upper() for s in os.environ.get("SYMBOLS", "XAUUSD").split(",") if s.strip()]
 DATA = "data"
@@ -192,6 +193,11 @@ def do_day(d, sym):
     if prev.get("status") == "done" and os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
         print("[%s] %s 已完成，跳过" % (sym, key), flush=True)
 
+        return None
+
+    # 回补分片模式不写状态文件，直接以文件是否存在判断，保证重复触发是幂等的
+    if NO_STATUS and os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
+        print("[%s] %s 文件已存在，跳过" % (sym, key), flush=True)
         return None
 
     # 上次只是部分小时失败 → 只补那些小时，避免重跑整天
