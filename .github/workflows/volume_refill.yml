@@ -1,0 +1,97 @@
+name: volume-refill
+
+# 只补「缺失日」和「薄日」：读仓库根目录的 refill_plan.json，
+# 由 check_vol_coverage.py 在 74 上生成后推上来。
+# 与 volume-backfill 的差别：开 --retry-on-empty（这里天少，宁慢勿漏），并发压低到 8。
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "计划文件路径（仓库内）"
+        required: true
+        default: "refill_plan.json"
+
+permissions:
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gen
+        env:
+          PLAN: ${{ inputs.plan_path }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          p = os.environ['PLAN']
+          d = json.load(open(p, encoding='utf-8'))
+          inc = []
+          for i, r in enumerate(d.get('ranges') or []):
+              inc.append({'sym': r['sym'], 'inst': r['inst'],
+                          'frm': r['frm'], 'to': r['to'], 'idx': i})
+          print('matrix=' + json.dumps({'include': inc}, separators=(',', ':')))
+          print('count=%d' % len(inc))
+          PY
+
+  refill:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dukascopy-node
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund
+
+      - name: Fetch
+        env:
+          INST: ${{ matrix.inst }}
+          FROM: ${{ matrix.frm }}
+          TO: ${{ matrix.to }}
+        run: |
+          set -o pipefail
+          mkdir -p download out
+          echo "== $INST $FROM ~ $TO =="
+          npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
+            -t tick -f csv -v \
+            --batch-size 3 --batch-pause 1200 \
+            --retries 5 --rate-limit-retries 12 \
+            --retry-on-empty --no-fail-after-retries 2>&1 | tail -25
+          ls download/*.csv 2>/dev/null | wc -l
+
+      - name: Convert
+        env:
+          SYM: ${{ matrix.sym }}
+        run: |
+          python convert_node_csv.py --src download --symbol "$SYM" --out out --force
+          ls out/*.csv.gz 2>/dev/null | wc -l
+          rm -rf download
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rf-${{ matrix.sym }}-${{ matrix.frm }}-${{ matrix.to }}
+          path: out/*.csv.gz
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 7
