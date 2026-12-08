@@ -27,10 +27,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: volume-backfill
-  cancel-in-progress: false
-
 jobs:
   prep:
     runs-on: ubuntu-latest
