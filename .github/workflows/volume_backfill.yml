@@ -86,7 +86,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
@@ -115,8 +115,8 @@ jobs:
           echo "== $INST $FROM ~ $TO =="
           npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
             -t tick -f csv -v \
-            --batch-size 4 --batch-pause 1000 \
-            --retries 3 --rate-limit-retries 8 \
+            --batch-size 8 --batch-pause 600 \
+            --retries 3 --rate-limit-retries 10 \
             --retry-on-empty --no-fail-after-retries 2>&1 | tail -25
           echo "--- 原始产物 ---"
           ls download/*.csv 2>/dev/null | wc -l
