@@ -1,0 +1,72 @@
+name: tick-node-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      instrument:
+        description: "dukascopy-node 品种 id（lightcmdusd / brentcmdusd / xauusd）"
+        required: true
+        default: "lightcmdusd"
+      from_iso:
+        description: "起始 UTC，如 2024-05-02T08:00Z"
+        required: true
+        default: "2024-05-02T08:00Z"
+      to_iso:
+        description: "结束 UTC"
+        required: true
+        default: "2024-05-02T09:00Z"
+      with_volumes:
+        description: "带成交量填 1"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dukascopy-node
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund
+          npx dukascopy-node --version || true
+
+      - name: Fetch tick
+        env:
+          INST: ${{ inputs.instrument }}
+          FROM: ${{ inputs.from_iso }}
+          TO: ${{ inputs.to_iso }}
+          VOLS: ${{ inputs.with_volumes }}
+        run: |
+          set -o pipefail
+          VFLAG=""
+          if [ "$VOLS" = "1" ]; then VFLAG="-v"; fi
+          echo "参数: -i $INST -from $FROM -to $TO -t tick -f csv $VFLAG"
+          mkdir -p out
+          npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
+            -t tick -f csv $VFLAG \
+            --batch-size 5 --batch-pause 2000 \
+            --retries 3 --rate-limit-retries 5 \
+            --retry-on-empty --no-fail-after-retries 2>&1 | tail -40
+
+      - name: Inspect output
+        if: always()
+        run: |
+          echo "=== 所有 csv ==="
+          find . -maxdepth 2 -name "*.csv" -not -path "./node_modules/*" -printf "%p %s bytes\n" 2>/dev/null | head -10
+          echo "=== 前 6 行 ==="
+          for f in $(find . -maxdepth 2 -name "*.csv" -not -path "./node_modules/*" 2>/dev/null | head -3); do
+            echo "--- $f ---"
+            head -6 "$f"
+            echo "--- 行数 ---"
+            wc -l "$f"
+          done
