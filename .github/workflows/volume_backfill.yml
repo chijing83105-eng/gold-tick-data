@@ -46,7 +46,7 @@ jobs:
           yf = int(os.environ['YF']); yt = int(os.environ['YT'])
           chunk = (os.environ.get('CHUNK') or 'quarter').strip().lower()
           inst = {'XAUUSD': 'xauusd', 'BRENTCMDUSD': 'brentcmdusd', 'LIGHTCMDUSD': 'lightcmdusd'}
-          mind = {'XAUUSD': '2010-01-01', 'BRENTCMDUSD': '2010-11-15', 'LIGHTCMDUSD': '2010-11-15'}
+          mind = {'XAUUSD': '2003-05-05', 'BRENTCMDUSD': '2010-11-15', 'LIGHTCMDUSD': '2010-11-15'}
           today = datetime.date.today()
           inc = []
           for s in os.environ['SYMS'].split(','):
