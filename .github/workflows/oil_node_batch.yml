@@ -79,7 +79,11 @@ jobs:
           mkdir -p dl out
           printf '%s' "$DAYS" | tr ',' '\n' > days.txt
           echo "== $INST year=${{ matrix.year }} days=$(wc -l < days.txt) =="
-          # 把该年无量日按月聚成区间，逐个抓（区间外多抓的由 filter 丢掉）
+          # 按「整月」抓，不再用该月无量日的 min/max 缩区间。
+          # 原因（2026-12-09 实测）：dukascopy-node 对短区间会把 from/to 解析退化
+          # 成同一天，产出 0 字节文件（2010-11-15~12-01 就是这样丢的 14 天）。
+          # 整月抓 = 31 天跨度，稳定；多抓的日期由 oil_filter 丢掉。
+          # 前后各留 2 天余量，抵消它内部的日期偏移。
           python3 - <<'PY' > months.txt
           import os, datetime
           ds = sorted(datetime.date.fromisoformat(x.strip())
@@ -88,8 +92,10 @@ jobs:
           for d in ds:
               by.setdefault((d.year, d.month), []).append(d)
           for (y, m), arr in sorted(by.items()):
-              a, b = min(arr), max(arr)
-              print('%s %s' % (a.isoformat(), (b + datetime.timedelta(days=1)).isoformat()))
+              a = datetime.date(y, m, 1) - datetime.timedelta(days=2)
+              b = (datetime.date(y + 1, 1, 1) if m == 12
+                   else datetime.date(y, m + 1, 1)) + datetime.timedelta(days=2)
+              print('%s %s' % (a.isoformat(), b.isoformat()))
           PY
           cat months.txt
           while read -r F T; do
