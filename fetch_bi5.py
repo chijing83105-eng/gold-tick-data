@@ -50,8 +50,10 @@ def url_of(sym, d, h):
     return "%s/%s/%04d/%02d/%02d/%02dh_ticks.bi5" % (BASE, sym, d.year, d.month - 1, d.day, h)
 
 
-def hours_for(d):
+def hours_for(d, only=None):
     """周日只有 20 点后可能有报价，其余小时必 404，不必浪费请求。"""
+    if only:
+        return list(only)
     if d.weekday() == 6:
         return [20, 21, 22, 23]
     return list(range(24))
@@ -99,10 +101,10 @@ def decode(raw, d, h, scale):
     return out
 
 
-def fetch_day(sym, d, par=6, rounds=3):
+def fetch_day(sym, d, par=6, rounds=3, only=None):
     """多轮补抓一天。返回 (rows, hours_ok, hours_404, hours_fail, log)。"""
     scale = SCALE.get(sym, 1000.0)
-    want = hours_for(d)
+    want = hours_for(d, only)
     got = {}          # h -> rows
     pending = set(want)
     log = {}
@@ -154,7 +156,10 @@ def main():
     ap.add_argument("--par", type=int, default=6)
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--sleep", type=float, default=0.0, help="天与天之间的间隔秒")
+    ap.add_argument("--hours", default="", help="只抓这些小时（逗号分隔，探测用）")
     args = ap.parse_args()
+
+    only = [int(x) for x in args.hours.split(",") if x.strip()] if args.hours.strip() else None
 
     os.makedirs(args.out, exist_ok=True)
 
@@ -176,7 +181,7 @@ def main():
             status[d.isoformat()] = {"skip": "saturday"}
             continue
         t0 = time.time()
-        rows, ok, h404, fail, log = fetch_day(args.sym, d, args.par, args.rounds)
+        rows, ok, h404, fail, log = fetch_day(args.sym, d, args.par, args.rounds, only)
         outp = os.path.join(args.out, "%s_%s.csv.gz" % (args.sym, d.isoformat()))
         complete = (fail == 0)
         if rows:
