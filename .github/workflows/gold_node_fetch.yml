@@ -54,8 +54,16 @@ jobs:
           DAY: ${{ github.event.inputs.day }}
         run: |
           python3 - <<'PY'
-          import os, glob, gzip, json
+          import os, glob, gzip, json, datetime
           outsym = os.environ["OUTSYM"]; day = os.environ["DAY"]
+
+          def fmt(ms):
+              try:
+                  dt = datetime.datetime.utcfromtimestamp(int(ms) / 1000.0)
+              except Exception:
+                  return None
+              return dt.strftime("%Y-%m-%d %H:%M:%S.") + "%03d" % (dt.microsecond // 1000)
+
           files = sorted(glob.glob("raw/**/*.csv", recursive=True))
           rows = []
           heads = []
@@ -68,11 +76,15 @@ jobs:
                       if len(q) < 5:
                           continue
                       try:
-                          bid = float(q[1]); ask = float(q[2])
-                          bv = float(q[3]); av = float(q[4])
+                          # 列序：timestamp,askPrice,bidPrice,askVolume,bidVolume
+                          ask = float(q[1]); bid = float(q[2])
+                          av = float(q[3]); bv = float(q[4])
                       except Exception:
                           continue
-                      rows.append((q[0], ask, bid, av, bv))
+                      t = fmt(q[0])
+                      if not t:
+                          continue
+                      rows.append((t, ask, bid, av, bv))
           rows.sort(key=lambda x: x[0])
           os.makedirs("out", exist_ok=True)
           vs = sum(r[3] + r[4] for r in rows)
