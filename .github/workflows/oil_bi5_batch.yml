@@ -1,0 +1,90 @@
+name: oil-bi5-batch
+
+# 原油（BRENTCMDUSD / LIGHTCMDUSD）无量日批量补量。
+# 为什么走 Actions：74 的出口 IP 被 datafeed.dukascopy.com 封了（000/503），
+# 21 的代理不能换，proxy302 对 dukascopy 全站 RST，Actions 是唯一实测可用的出口。
+# 每个 matrix job 抓一组日期，带多轮补抓；status.json 标明哪天完整、哪天残缺，
+# 落地端只接受 complete=true 的天，残缺天绝不覆盖本地文件。
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "计划文件路径（仓库内）"
+        required: true
+        default: "oil_plan.json"
+      par:
+        description: "每小时并发（默认 6，过高会 503）"
+        required: false
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+      count: ${{ steps.gen.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gen
+        env:
+          PLAN: ${{ inputs.plan_path }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          p = os.environ['PLAN']
+          d = json.load(open(p, encoding='utf-8'))
+          inc = []
+          for i, r in enumerate(d.get('jobs') or []):
+              inc.append({'sym': r['sym'], 'days': r['days'], 'idx': i})
+          print('matrix=' + json.dumps({'include': inc}, separators=(',', ':')))
+          print('count=%d' % len(inc))
+          PY
+
+  fetch:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show env
+        env:
+          SYM: ${{ matrix.sym }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          echo "sym=$SYM idx=${{ matrix.idx }}"
+          echo "days=$DAYS"
+          python3 -c "print('day_count', len([x for x in '$DAYS'.split(',') if x]))"
+
+      - name: Fetch bi5
+        env:
+          SYM: ${{ matrix.sym }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          set -o pipefail
+          mkdir -p out
+          python3 fetch_bi5.py --sym "$SYM" --days "$DAYS" --out out \
+            --par "${{ inputs.par }}" --rounds 3 2>&1 | tee fetch.log
+          echo "--- files"
+          ls -la out/ | head -40
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oil-${{ matrix.sym }}-${{ matrix.idx }}
+          path: |
+            out/*.csv.gz
+            out/status.json
+            fetch.log
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 5
