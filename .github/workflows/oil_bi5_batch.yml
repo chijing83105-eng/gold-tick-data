@@ -17,6 +17,10 @@ on:
         description: "每小时并发（默认 6，过高会 503）"
         required: false
         default: "6"
+      hours:
+        description: "只抓这些小时（逗号分隔，探测用；留空=全天）"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -72,7 +76,7 @@ jobs:
           set -o pipefail
           mkdir -p out
           python3 fetch_bi5.py --sym "$SYM" --days "$DAYS" --out out \
-            --par "${{ inputs.par }}" --rounds 3 2>&1 | tee fetch.log
+            --par "${{ inputs.par }}" --rounds 3 --hours "${{ inputs.hours }}" 2>&1 | tee fetch.log
           echo "--- files"
           ls -la out/ | head -40
 
