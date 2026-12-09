@@ -1,0 +1,98 @@
+name: gold-node-fetch
+
+on:
+  workflow_dispatch:
+    inputs:
+      sym:
+        description: "dukascopy-node 品种（xauusd / brentcmdusd / lightcmdusd）"
+        required: true
+        default: "xauusd"
+      out_sym:
+        description: "输出文件用的品种名"
+        required: true
+        default: "XAUUSD"
+      day:
+        description: "日期 YYYY-MM-DD"
+        required: true
+        default: "2026-12-08"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: dukascopy-node fetch
+        env:
+          SYM: ${{ github.event.inputs.sym }}
+          OUTSYM: ${{ github.event.inputs.out_sym }}
+          DAY: ${{ github.event.inputs.day }}
+        run: |
+          set -x
+          DAY2=$(date -u -d "$DAY +1 day" +%Y-%m-%d)
+          mkdir -p raw out
+          for attempt in 1 2 3; do
+            echo "=== attempt $attempt ($DAY -> $DAY2)"
+            rm -rf raw/* 
+            npx -y dukascopy-node -i "$SYM" -from "$DAY" -to "$DAY2" -t tick -f csv -v -dir ./raw --cache 2>&1 | tail -20
+            n=$(find raw -name '*.csv' -size +1k | wc -l)
+            echo "csv files >1k: $n"
+            if [ "$n" -ge 1 ]; then break; fi
+            sleep 45
+          done
+          ls -la raw | head -10
+
+      - name: Convert
+        env:
+          OUTSYM: ${{ github.event.inputs.out_sym }}
+          DAY: ${{ github.event.inputs.day }}
+        run: |
+          python3 - <<'PY'
+          import os, glob, gzip, json
+          outsym = os.environ["OUTSYM"]; day = os.environ["DAY"]
+          files = sorted(glob.glob("raw/**/*.csv", recursive=True))
+          rows = []
+          for p in files:
+              with open(p, "r", errors="replace") as f:
+                  head = f.readline().strip()
+                  if "GmtTime" not in head:
+                      continue
+                  for line in f:
+                      q = line.rstrip().split(",")
+                      if len(q) < 5:
+                          continue
+                      try:
+                          bid = float(q[1]); ask = float(q[2])
+                          bv = float(q[3]); av = float(q[4])
+                      except Exception:
+                          continue
+                      rows.append((q[0], ask, bid, av, bv))
+          rows.sort(key=lambda x: x[0])
+          os.makedirs("out", exist_ok=True)
+          vs = sum(r[3] + r[4] for r in rows)
+          st = {"sym": outsym, "day": day, "rows": len(rows), "volsum": round(vs, 6),
+                "src_files": len(files)}
+          if rows:
+              p = os.path.join("out", "%s_%s.csv.gz" % (outsym, day))
+              with gzip.open(p, "wt", newline="") as f:
+                  f.write("timestamp,ask,bid,ask_volume,bid_volume\n")
+                  for r in rows:
+                      f.write("%s,%.3f,%.3f,%.6f,%.6f\n" % r)
+              st["hours"] = len(set(r[0][11:13] for r in rows))
+              st["first"] = rows[0][0]; st["last"] = rows[-1][0]
+          json.dump(st, open("out/status.json", "w"), ensure_ascii=False, indent=1)
+          print(json.dumps(st, ensure_ascii=False))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-${{ github.event.inputs.out_sym }}-${{ github.event.inputs.day }}
+          path: out/
+          retention-days: 5
