@@ -1,0 +1,122 @@
+name: oil-node-batch
+
+# 原油无量日批量补量（dukascopy-node + -v 路线）。
+#
+# 为什么换掉直连方案：我们自己用 curl 直连 datafeed，Actions 出口成功率只有 20%
+# （大量 000 超时）。而 dukascopy-node 串行抓、自带重试与限速，GitHub 上
+# nvidiaa123 的 dump 仓库已用它成功跑过整年（light2019 拿到 4,855,483 行）。
+# 实测加 -v 后 BidVolume/AskVolume 非零，且与本地文件逐字段对齐
+# （2020-11-16/17 两天行数 25513/24380 完全一致）。
+#
+# 每个 job 处理「一个品种的一个年份」：把该年无量日按月聚成若干区间，
+# 逐个区间调 dukascopy-node 抓，最后过滤成只含无量日的日文件，
+# 这样 artifact 只有几十 MB，不会爆配额。
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "计划文件路径（仓库内）"
+        required: true
+        default: "oil_node_plan.json"
+
+permissions:
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+      count: ${{ steps.gen.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gen
+        env:
+          PLAN: ${{ inputs.plan_path }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          d = json.load(open(os.environ['PLAN'], encoding='utf-8'))
+          inc = []
+          for i, r in enumerate(d.get('jobs') or []):
+              inc.append({'sym': r['sym'], 'inst': r['inst'],
+                          'year': r['year'], 'days': r['days'], 'idx': i})
+          print('matrix=' + json.dumps({'include': inc}, separators=(',', ':')))
+          print('count=%d' % len(inc))
+          PY
+
+  fetch:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dukascopy-node
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund 2>&1 | tail -2
+
+      - name: Fetch by month
+        env:
+          INST: ${{ matrix.inst }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          set -o pipefail
+          mkdir -p dl out
+          printf '%s' "$DAYS" | tr ',' '\n' > days.txt
+          echo "== $INST year=${{ matrix.year }} days=$(wc -l < days.txt) =="
+          # 把该年无量日按月聚成区间，逐个抓（区间外多抓的由 filter 丢掉）
+          python3 - <<'PY' > months.txt
+          import os, datetime
+          ds = sorted(datetime.date.fromisoformat(x.strip())
+                      for x in open('days.txt') if x.strip())
+          by = {}
+          for d in ds:
+              by.setdefault((d.year, d.month), []).append(d)
+          for (y, m), arr in sorted(by.items()):
+              a, b = min(arr), max(arr)
+              print('%s %s' % (a.isoformat(), (b + datetime.timedelta(days=1)).isoformat()))
+          PY
+          cat months.txt
+          while read -r F T; do
+            [ -z "$F" ] && continue
+            echo "---- $F -> $T"
+            npx dukascopy-node -i "$INST" -from "$F" -to "$T" \
+              -t tick -f csv -v -dir ./dl 2>&1 | tail -6
+          done < months.txt
+          echo "--- downloaded"
+          ls -la dl/ | head -20
+          du -sh dl || true
+
+      - name: Filter to novol days
+        run: |
+          set -o pipefail
+          python3 oil_filter.py --sym "${{ matrix.sym }}" --dir dl \
+            --days-file days.txt --out out 2>&1 | tail -40
+          ls -la out/ | head -20
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oiln-${{ matrix.sym }}-${{ matrix.year }}
+          path: |
+            out/*.csv.gz
+            out/status.json
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 5
