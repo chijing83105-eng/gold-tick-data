@@ -3,7 +3,7 @@
  "ranges": [
   {
    "sym": "LIGHTCMDUSD",
-   "inst": "LIGHTCMDUSD",
+   "inst": "lightcmdusd",
    "frm": "2013-02-01",
    "to": "2013-02-01"
   }
