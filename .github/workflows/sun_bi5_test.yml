@@ -1,0 +1,93 @@
+name: sun-bi5-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "逗号分隔的 bi5 URL 路径"
+        required: false
+        default: "LIGHTCMDUSD/2020/02/08/22h_ticks.bi5,BRENTCMDUSD/2019/09/27/23h_ticks.bi5,BRENTCMDUSD/2016/00/03/22h_ticks.bi5"
+      mode:
+        description: "curl=curl直连  node=node https  both=都试"
+        required: false
+        default: "both"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Probe
+        env:
+          URLS: ${{ github.event.inputs.urls || 'LIGHTCMDUSD/2020/02/08/22h_ticks.bi5' }}
+          MODE: ${{ github.event.inputs.mode || 'both' }}
+        run: |
+          cat > probe.js <<'JS'
+          const https = require('https');
+          const url = process.argv[2];
+          const opts = {
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+              'Accept': '*/*',
+              'Accept-Encoding': 'gzip, deflate, br',
+              'Referer': 'https://www.dukascopy.com/',
+              'Connection': 'keep-alive',
+            },
+            timeout: 30000,
+          };
+          https.get(url, opts, (res) => {
+            let n = 0;
+            res.on('data', (c) => { n += c.length; });
+            res.on('end', () => {
+              console.log(`NODE ${res.statusCode} ${n} ${url}`);
+            });
+          }).on('error', (e) => {
+            console.log(`NODE ERR ${e.code || e.message} ${url}`);
+          });
+          JS
+
+          IFS=',' read -ra ARR <<< "$URLS"
+          for u in "${ARR[@]}"; do
+            u="$(echo $u | tr -d ' ')"
+            full="https://datafeed.dukascopy.com/datafeed/$u"
+            if [ "$MODE" = "curl" ] || [ "$MODE" = "both" ]; then
+              out=$(curl -s -o /tmp/x.bin -w "%{http_code} %{size_download}" --max-time 25 \
+                -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' \
+                -e 'https://www.dukascopy.com/' "$full" 2>&1)
+              echo "CURL $out $u"
+            fi
+            if [ "$MODE" = "node" ] || [ "$MODE" = "both" ]; then
+              node probe.js "$full"
+            fi
+            sleep 3
+          done
+
+      - name: Decode check
+        run: |
+          python3 - <<'PY'
+          import lzma, struct, urllib.request
+          url = "https://datafeed.dukascopy.com/datafeed/LIGHTCMDUSD/2020/02/08/22h_ticks.bi5"
+          req = urllib.request.Request(url, headers={
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "Referer": "https://www.dukascopy.com/",
+          })
+          try:
+              raw = urllib.request.urlopen(req, timeout=30).read()
+              print("PY size", len(raw))
+              if raw:
+                  blob = lzma.decompress(raw)
+                  print("PY decoded records", len(blob) // 20)
+                  if blob:
+                      t, pa, pb = struct.unpack(">III", blob[:12])
+                      av, bv = struct.unpack(">ff", blob[12:20])
+                      print("PY first", t, pa, pb, av, bv)
+          except Exception as e:
+              print("PY ERR", repr(e)[:200])
+          PY
