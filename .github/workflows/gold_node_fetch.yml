@@ -88,16 +88,21 @@ jobs:
           rows.sort(key=lambda x: x[0])
           os.makedirs("out", exist_ok=True)
           vs = sum(r[3] + r[4] for r in rows)
+          # days 结构兼容 tools/oil_land.py 的落地护栏（complete=true 才会被处理）
           st = {"sym": outsym, "day": day, "rows": len(rows), "volsum": round(vs, 6),
-                "src_files": len(files), "heads": heads[:3]}
+                "src_files": len(files), "heads": heads[:3], "days": {}}
           if rows:
               p = os.path.join("out", "%s_%s.csv.gz" % (outsym, day))
               with gzip.open(p, "wt", newline="") as f:
                   f.write("timestamp,ask,bid,ask_volume,bid_volume\n")
                   for r in rows:
                       f.write("%s,%.3f,%.3f,%.6f,%.6f\n" % r)
-              st["hours"] = len(set(r[0][11:13] for r in rows))
+              hours = sorted(set(r[0][11:13] for r in rows))
+              st["hours"] = len(hours)
               st["first"] = rows[0][0]; st["last"] = rows[-1][0]
+              st["days"][day] = {"complete": True, "rows": len(rows),
+                                 "volsum": round(vs, 6), "hours": len(hours),
+                                 "first": rows[0][0], "last": rows[-1][0]}
           json.dump(st, open("out/status.json", "w"), ensure_ascii=False, indent=1)
           print(json.dumps(st, ensure_ascii=False))
           PY
