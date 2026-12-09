@@ -1,0 +1,79 @@
+name: oil-sun-batch
+
+# 原油「UTC 周日」补量（bi5 直连）。
+#
+# 为什么单独一条流水线：dukascopy-node 把周日当非交易日直接跳过，抓 0 行；
+# 但 Dukascopy 的 bi5 里周日 20~23 点是有报价的（本地 LIGHTCMDUSD_2020-03-08
+# 有 19,504 行、21:02~23:59 为证）。所以走 fetch_bi5.py 自己解码。
+#
+# fetch_bi5.py 已内置：浏览器 UA + Referer 绕 429、周日只请求 20-23 点、
+# 多轮补抓（Actions 出口对 datafeed 不稳定，实测单轮只有 13~20/24 小时）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "计划文件路径（仓库内）"
+        required: true
+        default: "oil_sun_plan.json"
+
+permissions:
+  contents: read
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gen
+        env:
+          PLAN: ${{ inputs.plan_path }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          d = json.load(open(os.environ['PLAN'], encoding='utf-8'))
+          inc = [{'sym': r['sym'], 'year': r['year'], 'days': r['days']}
+                 for r in (d.get('jobs') or [])]
+          print('matrix=' + json.dumps({'include': inc}, separators=(',', ':')))
+          PY
+
+  fetch:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Sundays via bi5
+        env:
+          SYM: ${{ matrix.sym }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          mkdir -p out
+          echo "== $SYM ${{ matrix.year }} $(echo "$DAYS" | tr ',' '\n' | wc -l) 个周日 =="
+          python3 fetch_bi5.py --sym "$SYM" --days "$DAYS" --out out \
+            --par 4 --rounds 5 --sleep 0.3 2>&1 | tail -40
+          echo "--- out"
+          ls -la out/ | head -10
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oilsun-${{ matrix.sym }}-${{ matrix.year }}
+          path: |
+            out/*.csv.gz
+            out/status.json
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 5
