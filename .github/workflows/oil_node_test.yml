@@ -1,0 +1,108 @@
+name: oil-node-test
+
+# 验证 dukascopy-node 在 Actions 上抓原油 tick 能否带出非零 volume。
+# 背景：GitHub 上 nvidiaa123 的两个 dump 仓库（brentcmdusd / lightcmdusd tickdata）
+# 在 Actions 上成功跑过全年（light2019 拿到 4,855,483 行），但它们的命令没加 -v，
+# 所以 BidVolume/AskVolume 全是 0。这里加 -v 测一天，确认源端到底有没有量。
+# 如果非零，就用同一条管道按年跑，绕开我们直连 20% 成功率的困境。
+
+on:
+  workflow_dispatch:
+    inputs:
+      inst:
+        description: "dukascopy-node 的 instrument（小写）"
+        required: true
+        default: "brentcmdusd"
+      frm:
+        description: "起始日 YYYY-MM-DD"
+        required: true
+        default: "2020-11-16"
+      to:
+        description: "结束日（exclusive）YYYY-MM-DD"
+        required: true
+        default: "2020-11-18"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install dukascopy-node --no-audit --no-fund 2>&1 | tail -3
+
+      - name: Fetch with -v
+        env:
+          INST: ${{ inputs.inst }}
+          FROM: ${{ inputs.frm }}
+          TO: ${{ inputs.to }}
+        run: |
+          set -o pipefail
+          mkdir -p dl
+          echo "== $INST $FROM -> $TO (with -v) =="
+          npx dukascopy-node -i "$INST" -from "$FROM" -to "$TO" \
+            -t tick -f csv -v -dir ./dl 2>&1 | tail -20
+          echo "--- files"
+          ls -la dl/ | head -10
+
+      - name: Inspect volume
+        run: |
+          python3 - <<'PY'
+          import csv, glob, os
+          files = glob.glob('dl/*.csv')
+          print('csv files:', len(files))
+          for f in files[:3]:
+              n = 0
+              vsum = 0.0
+              nz = 0
+              head = None
+              lo = None
+              hi = None
+              with open(f, newline='') as fh:
+                  r = csv.reader(fh)
+                  head = next(r)
+                  idx = {c: i for i, c in enumerate(head)}
+                  vi = [idx.get('BidVolume'), idx.get('AskVolume')]
+                  pi = [idx.get('Bid'), idx.get('Ask')]
+                  for row in r:
+                      n += 1
+                      try:
+                          if vi[0] is not None:
+                              a = float(row[vi[0]]); b = float(row[vi[1]])
+                              vsum += a + b
+                              if a or b:
+                                  nz += 1
+                          if pi[0] is not None:
+                              p = float(row[pi[0]])
+                              lo = p if lo is None else min(lo, p)
+                              hi = p if hi is None else max(hi, p)
+                      except Exception:
+                          pass
+              print('%s size=%.1fMB rows=%d header=%s volsum=%.6f nonzero_rows=%d price=[%s, %s]'
+                    % (os.path.basename(f), os.path.getsize(f)/1048576, n, head, vsum, nz, lo, hi))
+          print('VERDICT:', 'VOLUME_OK' if nz else 'VOLUME_ZERO')
+          PY
+
+      - name: Upload sample
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodetest-${{ inputs.inst }}-${{ inputs.frm }}
+          path: |
+            dl/*.csv
+          if-no-files-found: warn
+          retention-days: 3
