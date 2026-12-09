@@ -16,14 +16,641 @@
    "avg_spread": 0.05,
    "bytes": 742428,
    "status": "done"
+  },
+  "2026-12-08": {
+   "date": "2026-12-08",
+   "symbol": "LIGHTCMDUSD",
+   "ticks": 96025,
+   "hours_ok": 21,
+   "hours_nodata": 0,
+   "hours_fail": [
+    6,
+    19,
+    23
+   ],
+   "first_tick": "2026-12-08 00:00:01.208",
+   "last_tick": "2026-12-08 21:59:47.268",
+   "open": 81.155,
+   "close": 82.304,
+   "low": 80.855,
+   "high": 82.645,
+   "avg_spread": 0.05,
+   "bytes": 633055,
+   "status": "partial"
+  },
+  "2026-10-04": {
+   "date": "2026-10-04",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-04.csv.gz",
+   "status": "unknown"
+  },
+  "2026-12-02": {
+   "date": "2026-12-02",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-12-02.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-30": {
+   "date": "2026-08-30",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-30.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-26": {
+   "date": "2026-10-26",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-26.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-07": {
+   "date": "2026-10-07",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-07.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-17": {
+   "date": "2026-09-17",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-17.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-12": {
+   "date": "2026-11-12",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-12.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-09": {
+   "date": "2026-10-09",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-09.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-02": {
+   "date": "2026-11-02",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-02.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-21": {
+   "date": "2026-08-21",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-21.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-29": {
+   "date": "2026-10-29",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-29.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-08": {
+   "date": "2026-10-08",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-08.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-30": {
+   "date": "2026-09-30",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-30.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-16": {
+   "date": "2026-10-16",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-16.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-31": {
+   "date": "2026-08-31",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-31.csv.gz",
+   "status": "unknown"
+  },
+  "2026-12-01": {
+   "date": "2026-12-01",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-12-01.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-11": {
+   "date": "2026-10-11",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-11.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-19": {
+   "date": "2026-11-19",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-19.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-13": {
+   "date": "2026-09-13",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-13.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-10": {
+   "date": "2026-11-10",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-10.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-30": {
+   "date": "2026-10-30",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-30.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-24": {
+   "date": "2026-08-24",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-24.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-22": {
+   "date": "2026-09-22",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-22.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-02": {
+   "date": "2026-10-02",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-02.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-23": {
+   "date": "2026-09-23",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-23.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-09": {
+   "date": "2026-11-09",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-09.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-03": {
+   "date": "2026-11-03",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-03.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-05": {
+   "date": "2026-10-05",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-05.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-28": {
+   "date": "2026-10-28",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-28.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-15": {
+   "date": "2026-10-15",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-15.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-01": {
+   "date": "2026-09-01",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-01.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-18": {
+   "date": "2026-09-18",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-18.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-23": {
+   "date": "2026-11-23",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-23.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-13": {
+   "date": "2026-10-13",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-13.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-14": {
+   "date": "2026-09-14",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-14.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-27": {
+   "date": "2026-08-27",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-27.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-20": {
+   "date": "2026-09-20",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-20.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-26": {
+   "date": "2026-08-26",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-26.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-16": {
+   "date": "2026-09-16",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-16.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-07": {
+   "date": "2026-09-07",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-07.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-13": {
+   "date": "2026-11-13",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-13.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-12": {
+   "date": "2026-10-12",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-12.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-11": {
+   "date": "2026-09-11",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-11.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-16": {
+   "date": "2026-11-16",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-16.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-29": {
+   "date": "2026-09-29",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-29.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-23": {
+   "date": "2026-10-23",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-23.csv.gz",
+   "status": "unknown"
+  },
+  "2026-12-04": {
+   "date": "2026-12-04",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-12-04.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-17": {
+   "date": "2026-11-17",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-17.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-30": {
+   "date": "2026-11-30",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-30.csv.gz",
+   "status": "unknown"
+  },
+  "2026-12-06": {
+   "date": "2026-12-06",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-12-06.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-18": {
+   "date": "2026-08-18",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-18.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-28": {
+   "date": "2026-08-28",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-28.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-24": {
+   "date": "2026-11-24",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-24.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-04": {
+   "date": "2026-11-04",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-04.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-27": {
+   "date": "2026-10-27",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-27.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-18": {
+   "date": "2026-11-18",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-18.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-04": {
+   "date": "2026-09-04",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-04.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-29": {
+   "date": "2026-11-29",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-29.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-25": {
+   "date": "2026-09-25",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-25.csv.gz",
+   "status": "unknown"
+  },
+  "2026-12-03": {
+   "date": "2026-12-03",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-12-03.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-26": {
+   "date": "2026-11-26",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-26.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-16": {
+   "date": "2026-08-16",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-16.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-25": {
+   "date": "2026-11-25",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-25.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-22": {
+   "date": "2026-10-22",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-22.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-27": {
+   "date": "2026-09-27",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-27.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-08": {
+   "date": "2026-09-08",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-08.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-08": {
+   "date": "2026-11-08",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-08.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-20": {
+   "date": "2026-11-20",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-20.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-15": {
+   "date": "2026-11-15",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-15.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-03": {
+   "date": "2026-09-03",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-03.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-11": {
+   "date": "2026-11-11",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-11.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-14": {
+   "date": "2026-08-14",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-14.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-05": {
+   "date": "2026-11-05",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-05.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-01": {
+   "date": "2026-11-01",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-01.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-21": {
+   "date": "2026-10-21",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-21.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-20": {
+   "date": "2026-08-20",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-20.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-19": {
+   "date": "2026-10-19",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-19.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-14": {
+   "date": "2026-10-14",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-14.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-13": {
+   "date": "2026-08-13",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-13.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-06": {
+   "date": "2026-11-06",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-06.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-01": {
+   "date": "2026-10-01",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-01.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-19": {
+   "date": "2026-08-19",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-19.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-24": {
+   "date": "2026-09-24",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-24.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-23": {
+   "date": "2026-08-23",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-23.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-09": {
+   "date": "2026-09-09",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-09.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-22": {
+   "date": "2026-11-22",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-22.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-06": {
+   "date": "2026-10-06",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-06.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-25": {
+   "date": "2026-10-25",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-25.csv.gz",
+   "status": "unknown"
+  },
+  "2026-11-27": {
+   "date": "2026-11-27",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-11-27.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-12": {
+   "date": "2026-08-12",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-12.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-15": {
+   "date": "2026-09-15",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-15.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-28": {
+   "date": "2026-09-28",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-28.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-11": {
+   "date": "2026-08-11",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-11.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-21": {
+   "date": "2026-09-21",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-21.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-18": {
+   "date": "2026-10-18",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-18.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-02": {
+   "date": "2026-09-02",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-02.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-25": {
+   "date": "2026-08-25",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-25.csv.gz",
+   "status": "unknown"
+  },
+  "2026-08-17": {
+   "date": "2026-08-17",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-08-17.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-10": {
+   "date": "2026-09-10",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-10.csv.gz",
+   "status": "unknown"
+  },
+  "2026-09-06": {
+   "date": "2026-09-06",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-09-06.csv.gz",
+   "status": "unknown"
+  },
+  "2026-10-20": {
+   "date": "2026-10-20",
+   "symbol": "LIGHTCMDUSD",
+   "file": "LIGHTCMDUSD_2026-10-20.csv.gz",
+   "status": "unknown"
   }
  },
  "symbol": "LIGHTCMDUSD",
- "updated_utc": "2026-12-08 04:15:52",
- "days_on_disk": 1,
- "ticks_total": 113986,
+ "updated_utc": "2026-12-09 18:01:45",
+ "days_on_disk": 103,
+ "ticks_total": 210011,
  "coverage": [
-  "2026-12-07",
-  "2026-12-07"
+  "2026-08-11",
+  "2026-12-08"
  ]
 }
