@@ -1,0 +1,61 @@
+name: bi5-refill
+
+# 直连 Dukascopy bi5 补量：用自写 python（带浏览器 UA）替代 dukascopy-node。
+# 原因：dukascopy-node 的默认 UA 被 Dukascopy 拒（429 / 0 字节），
+# 带 UA + Referer 后同一 URL 返回 200（2026-12-09 实测）。
+# 解码已用 LIGHTCMDUSD 2023-05-10 00h 逐条核对 737/737、0 mismatch。
+
+on:
+  workflow_dispatch:
+    inputs:
+      sym:
+        description: "XAUUSD / LIGHTCMDUSD / BRENTCMDUSD"
+        required: true
+        default: "LIGHTCMDUSD"
+      frm:
+        description: "起始日 YYYY-MM-DD"
+        required: true
+      to:
+        description: "结束日 YYYY-MM-DD"
+        required: true
+      par:
+        description: "每小时并发（默认 6，过高会 503）"
+        required: false
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show env
+        run: |
+          echo "sym=${{ inputs.sym }} range=${{ inputs.frm }}~${{ inputs.to }} par=${{ inputs.par }}"
+          curl --version | head -1
+
+      - name: Fetch bi5
+        run: |
+          set -o pipefail
+          mkdir -p out
+          python3 fetch_bi5.py --sym "${{ inputs.sym }}" \
+            --from "${{ inputs.frm }}" --to "${{ inputs.to }}" \
+            --out out --par "${{ inputs.par }}" 2>&1 | tee fetch.log
+          echo "--- files"
+          ls -la out/ | head -40
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bi5-${{ inputs.sym }}-${{ inputs.frm }}-${{ inputs.to }}
+          path: |
+            out/*.csv.gz
+            fetch.log
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 7
