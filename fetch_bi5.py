@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Dukascopy bi5 直连采集器（不依赖 dukascopy-node）。
+"""Dukascopy bi5 直连采集器（Actions 版，带多轮补抓）。
 
-为什么要自己写：
-1. dukascopy-node 默认 UA 被 Dukascopy 拒（返回 429 / 0 字节），这是 12-09 探针
-   0 字节的真正原因；带浏览器 UA + Referer 后同一 URL 返回 200。
-2. 自己抓可以精确控制并发、重试与「每小时是否真的拿到数据」，
-   而不是像 dukascopy-node 那样把 429/503 静默当空结果跳过整小时。
+为什么自己写（不依赖 dukascopy-node）：
+1. dukascopy-node 默认 UA 被 Dukascopy 拒（429 / 0 字节）；带浏览器 UA + Referer 后
+   同一 URL 返回 200（2026-12-09 实测）。
+2. 自己抓能精确控制「每小时是否真的拿到数据」，而不是把 429/503 静默当空结果跳过。
 
 解码格式（已用 LIGHTCMDUSD 2023-05-10 00h 逐条核对 737/737、0 mismatch）：
-    每条 20 字节，大端：time(4, 小时内毫秒) price_ask(4) price_bid(4) vol_ask(f32) vol_bid(f32)
+    每条 20 字节，大端：time(4, 小时内毫秒) ask(4) bid(4) vol_ask(f32) vol_bid(f32)
     价格 = 整数 / 1000（三位小数），量 = float32（单位百万）
 
+v2 改动（2026-12-09）：
+1. 多轮补抓：第一轮 24 小时全并发，失败的（000/503）进下一轮，最多 --rounds 轮。
+   Actions 出口对 Dukascopy 不稳定，实测单轮只有 13~20/24 小时，必须补。
+2. 周日只抓 20~23 点：实测周日 22:00 才有报价（BRENT 2015-04-12 首笔 22:00:00.987），
+   其余小时必 404，白跑。省下 376 个周日的 20 小时请求。
+3. 输出 status.json：逐日记录 hours_ok / hours_404 / hours_fail，落地端据此
+   只接受完整的天，不完整的天绝不覆盖本地文件。
+
 用法：
+    fetch_bi5.py --sym BRENTCMDUSD --days "2011-05-15,2011-05-16" --out DIR
     fetch_bi5.py --sym LIGHTCMDUSD --from 2013-10-01 --to 2013-10-31 --out DIR
-输出：DIR/<SYM>_<date>.csv.gz，列与 data/duka_daily 完全一致。
+输出：DIR/<SYM>_<date>.csv.gz（列与 data/duka_daily 完全一致）+ DIR/status.json
 """
 import argparse
 import concurrent.futures as cf
 import datetime
 import gzip
 import io
+import json
 import lzma
 import os
 import struct
@@ -41,14 +50,21 @@ def url_of(sym, d, h):
     return "%s/%s/%04d/%02d/%02d/%02dh_ticks.bi5" % (BASE, sym, d.year, d.month - 1, d.day, h)
 
 
-def curl_one(sym, d, h, tries=4):
-    """抓一个小时，返回 (code, bytes) 或 None。"""
+def hours_for(d):
+    """周日只有 20 点后可能有报价，其余小时必 404，不必浪费请求。"""
+    if d.weekday() == 6:
+        return [20, 21, 22, 23]
+    return list(range(24))
+
+
+def curl_one(sym, d, h, tries=3, timeout=12):
+    """抓一个小时，返回 (bytes|None, code, size)。404 直接放弃，000/503 退避重试。"""
     u = url_of(sym, d, h)
-    last = None
+    last = ("0", 0)
     for i in range(tries):
         with tempfile.NamedTemporaryFile(suffix=".bi5", delete=False) as f:
             p = f.name
-        r = subprocess.run(["curl", "-sS", "-m", "30", "-A", UA, "-e", REF,
+        r = subprocess.run(["curl", "-sS", "-m", str(timeout), "-A", UA, "-e", REF,
                             "-o", p, "-w", "%{http_code}", u],
                            capture_output=True, text=True)
         code = (r.stdout or "0").strip()
@@ -60,15 +76,13 @@ def curl_one(sym, d, h, tries=4):
             return raw, code, size
         os.unlink(p)
         last = (code, size)
-        if code == "404":       # 该小时真的没有数据，不必重试
+        if code == "404":
             return None, code, 0
-        # 429/503/000 都是限流或瞬断，退避重试
-        time.sleep(1.5 * (i + 1))
-    return None, last[0] if last else "0", last[1] if last else 0
+        time.sleep(1.0 * (i + 1))
+    return None, last[0], last[1]
 
 
 def decode(raw, d, h, scale):
-    """返回 [(ts_str, ask, bid, av, bv)]，按记录顺序。"""
     try:
         blob = lzma.decompress(raw)
     except Exception:
@@ -85,24 +99,36 @@ def decode(raw, d, h, scale):
     return out
 
 
-def fetch_day(sym, d, par=6):
-    """抓一天 24 小时，返回 (rows, hours_ok, hours_404, hours_fail, stats)。"""
+def fetch_day(sym, d, par=6, rounds=3):
+    """多轮补抓一天。返回 (rows, hours_ok, hours_404, hours_fail, log)。"""
     scale = SCALE.get(sym, 1000.0)
-    rows = []
-    codes = {}
-    with cf.ThreadPoolExecutor(par) as ex:
-        futs = {ex.submit(curl_one, sym, d, h): h for h in range(24)}
-        for f in cf.as_completed(futs):
-            h = futs[f]
-            raw, code, size = f.result()
-            codes[code] = codes.get(code, 0) + 1
-            if raw:
-                rows.extend(decode(raw, d, h, scale))
-    rows.sort(key=lambda r: r[0])
-    ok = codes.get("200", 0)
-    h404 = codes.get("404", 0)
-    fail = sum(v for k, v in codes.items() if k not in ("200", "404"))
-    return rows, ok, h404, fail, codes
+    want = hours_for(d)
+    got = {}          # h -> rows
+    pending = set(want)
+    log = {}
+    for r in range(rounds):
+        if not pending:
+            break
+        par_r = par if r == 0 else max(2, par // 2)
+        with cf.ThreadPoolExecutor(par_r) as ex:
+            futs = {ex.submit(curl_one, sym, d, h): h for h in sorted(pending)}
+            for f in cf.as_completed(futs):
+                h = futs[f]
+                raw, code, size = f.result()
+                if raw:
+                    got[h] = decode(raw, d, h, scale)
+                    pending.discard(h)
+                elif code == "404":
+                    got[h] = []
+                    pending.discard(h)
+                log[code] = log.get(code, 0) + 1
+        if pending:
+            time.sleep(1.0 + r)
+    rows = [row for h in sorted(got) for row in got[h]]
+    ok = sum(1 for h in want if h in got and got[h])
+    h404 = sum(1 for h in want if h in got and not got[h])
+    fail = len(pending)
+    return rows, ok, h404, fail, log
 
 
 def write_csv(path, rows):
@@ -121,34 +147,62 @@ def write_csv(path, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sym", required=True)
-    ap.add_argument("--from", dest="frm", required=True)
-    ap.add_argument("--to", dest="to", required=True)
+    ap.add_argument("--from", dest="frm", default="")
+    ap.add_argument("--to", dest="to", default="")
+    ap.add_argument("--days", default="", help="逗号分隔的日期列表，优先于 --from/--to")
     ap.add_argument("--out", default="/tmp/bi5out")
     ap.add_argument("--par", type=int, default=6)
+    ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--sleep", type=float, default=0.0, help="天与天之间的间隔秒")
-    ap.add_argument("--skip-weekend", action="store_true", default=True)
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
-    d0 = datetime.date.fromisoformat(args.frm)
-    d1 = datetime.date.fromisoformat(args.to)
-    cur = d0
-    while cur <= d1:
-        if cur.weekday() == 5 and cur != d0:          # 周六无报价（周日 23 点才开始）
+
+    if args.days.strip():
+        days = sorted({datetime.date.fromisoformat(x.strip())
+                       for x in args.days.split(",") if x.strip()})
+    else:
+        d0 = datetime.date.fromisoformat(args.frm)
+        d1 = datetime.date.fromisoformat(args.to)
+        days = []
+        cur = d0
+        while cur <= d1:
+            days.append(cur)
             cur += datetime.timedelta(days=1)
+
+    status = {}
+    for d in days:
+        if d.weekday() == 5:      # 周六无报价
+            status[d.isoformat()] = {"skip": "saturday"}
             continue
-        rows, ok, h404, fail, codes = fetch_day(args.sym, cur, args.par)
-        outp = os.path.join(args.out, "%s_%s.csv.gz" % (args.sym, cur.isoformat()))
+        t0 = time.time()
+        rows, ok, h404, fail, log = fetch_day(args.sym, d, args.par, args.rounds)
+        outp = os.path.join(args.out, "%s_%s.csv.gz" % (args.sym, d.isoformat()))
+        complete = (fail == 0)
         if rows:
             nbytes = write_csv(outp, rows)
-            print("%s rows=%d hours_ok=%d 404=%d fail=%d bytes=%d codes=%s"
-                  % (cur, len(rows), ok, h404, fail, nbytes, codes), flush=True)
+            status[d.isoformat()] = {"rows": len(rows), "hours_ok": ok, "hours_404": h404,
+                                     "hours_fail": fail, "complete": complete,
+                                     "bytes": nbytes, "sec": round(time.time() - t0, 1),
+                                     "codes": log}
+            print("%s rows=%d ok=%d 404=%d fail=%d complete=%s bytes=%d %.0fs codes=%s"
+                  % (d, len(rows), ok, h404, fail, complete, nbytes,
+                     time.time() - t0, log), flush=True)
         else:
-            print("%s EMPTY hours_ok=%d 404=%d fail=%d codes=%s"
-                  % (cur, ok, h404, fail, codes), flush=True)
-        cur += datetime.timedelta(days=1)
+            status[d.isoformat()] = {"rows": 0, "hours_ok": ok, "hours_404": h404,
+                                     "hours_fail": fail, "complete": False,
+                                     "sec": round(time.time() - t0, 1), "codes": log}
+            print("%s EMPTY ok=%d 404=%d fail=%d codes=%s"
+                  % (d, ok, h404, fail, log), flush=True)
         if args.sleep:
             time.sleep(args.sleep)
+
+    with open(os.path.join(args.out, "status.json"), "w") as f:
+        json.dump({"sym": args.sym, "days": status}, f, ensure_ascii=False, indent=1)
+
+    done = sum(1 for v in status.values() if v.get("complete"))
+    print("SUMMARY total=%d complete=%d incomplete=%d"
+          % (len(status), done, len(status) - done), flush=True)
 
 
 if __name__ == "__main__":
