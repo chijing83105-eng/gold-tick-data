@@ -1,11 +1,18 @@
 {
- "note": "2026-12-09 精准修补：LIGHTCMDUSD 2013-02-01 本地文件内容错位（194 行时间戳非法），重新抓取该单日",
+ "generated_at_utc": "2026-12-09T01:05:00Z",
+ "note_zh": "探针计划：12 天跨年份跨品种，目的只有一个——确认 Dukascopy 官方 tick 在『当前无量日』到底有没有数据、有没有成交量。有则全量重抓，无则保留降级并如实标注。",
  "ranges": [
-  {
-   "sym": "LIGHTCMDUSD",
-   "inst": "lightcmdusd",
-   "frm": "2013-02-01",
-   "to": "2013-02-01"
-  }
+  {"sym": "LIGHTCMDUSD", "inst": "lightcmdusd", "frm": "2011-06-15", "to": "2011-06-15", "why": "probe"},
+  {"sym": "LIGHTCMDUSD", "inst": "lightcmdusd", "frm": "2012-03-15", "to": "2012-03-15", "why": "probe"},
+  {"sym": "LIGHTCMDUSD", "inst": "lightcmdusd", "frm": "2013-10-16", "to": "2013-10-16", "why": "probe"},
+  {"sym": "LIGHTCMDUSD", "inst": "lightcmdusd", "frm": "2016-02-15", "to": "2016-02-15", "why": "probe"},
+  {"sym": "LIGHTCMDUSD", "inst": "lightcmdusd", "frm": "2023-05-10", "to": "2023-05-10", "why": "probe"},
+  {"sym": "BRENTCMDUSD", "inst": "brentcmdusd", "frm": "2011-06-15", "to": "2011-06-15", "why": "probe"},
+  {"sym": "BRENTCMDUSD", "inst": "brentcmdusd", "frm": "2012-03-15", "to": "2012-03-15", "why": "probe"},
+  {"sym": "BRENTCMDUSD", "inst": "brentcmdusd", "frm": "2013-10-16", "to": "2013-10-16", "why": "probe"},
+  {"sym": "BRENTCMDUSD", "inst": "brentcmdusd", "frm": "2024-06-15", "to": "2024-06-15", "why": "probe"},
+  {"sym": "XAUUSD", "inst": "xauusd", "frm": "2014-03-15", "to": "2014-03-15", "why": "probe"},
+  {"sym": "XAUUSD", "inst": "xauusd", "frm": "2017-08-15", "to": "2017-08-15", "why": "probe"},
+  {"sym": "XAUUSD", "inst": "xauusd", "frm": "2020-06-15", "to": "2020-06-15", "why": "probe"}
  ]
 }
