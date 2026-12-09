@@ -1,47 +1,47 @@
 {
- "generated_at_utc": "2026-12-09T04:52:17Z",
+ "generated_at_utc": "2026-12-09T04:56:28Z",
  "note_zh": "XAUUSD 剩余 81 个无量日，只合并连续日期，不跨天补抓",
  "ranges": [
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2011-01-30",
-   "to": "2011-01-30",
+   "to": "2011-01-31",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2011-09-30",
-   "to": "2011-09-30",
+   "to": "2011-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2012-02-12",
-   "to": "2012-02-12",
+   "to": "2012-02-13",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2012-09-30",
-   "to": "2012-09-30",
+   "to": "2012-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2012-12-31",
-   "to": "2012-12-31",
+   "to": "2013-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-02-17",
-   "to": "2013-02-17",
+   "to": "2013-02-18",
    "why": "novol"
   },
   {
@@ -55,91 +55,91 @@
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-03-10",
-   "to": "2013-03-10",
+   "to": "2013-03-11",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-03-29",
-   "to": "2013-03-29",
+   "to": "2013-03-30",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-05-05",
-   "to": "2013-05-05",
+   "to": "2013-05-06",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-05-19",
-   "to": "2013-05-19",
+   "to": "2013-05-20",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-06-02",
-   "to": "2013-06-02",
+   "to": "2013-06-03",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-06-30",
-   "to": "2013-06-30",
+   "to": "2013-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-07-08",
-   "to": "2013-07-08",
+   "to": "2013-07-09",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-09-30",
-   "to": "2013-09-30",
+   "to": "2013-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2013-12-31",
-   "to": "2013-12-31",
+   "to": "2014-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-01-05",
-   "to": "2014-01-05",
+   "to": "2014-01-06",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-03-09",
-   "to": "2014-03-09",
+   "to": "2014-03-10",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-03-16",
-   "to": "2014-03-16",
+   "to": "2014-03-17",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-03-23",
-   "to": "2014-03-23",
+   "to": "2014-03-24",
    "why": "novol"
   },
   {
@@ -153,238 +153,238 @@
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-04-06",
-   "to": "2014-04-06",
+   "to": "2014-04-07",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-04-13",
-   "to": "2014-04-13",
+   "to": "2014-04-14",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-04-20",
-   "to": "2014-04-20",
+   "to": "2014-04-21",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-06-30",
-   "to": "2014-06-30",
+   "to": "2014-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-09-30",
-   "to": "2014-09-30",
+   "to": "2014-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-11-30",
-   "to": "2014-11-30",
+   "to": "2014-12-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2014-12-31",
-   "to": "2014-12-31",
+   "to": "2015-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-03-08",
-   "to": "2015-03-08",
+   "to": "2015-03-09",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-03-31",
-   "to": "2015-03-31",
+   "to": "2015-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-04-03",
-   "to": "2015-04-03",
+   "to": "2015-04-04",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-06-30",
-   "to": "2015-06-30",
+   "to": "2015-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-09-30",
-   "to": "2015-09-30",
+   "to": "2015-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2015-12-31",
-   "to": "2015-12-31",
+   "to": "2016-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2016-03-31",
-   "to": "2016-03-31",
+   "to": "2016-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2016-06-30",
-   "to": "2016-06-30",
+   "to": "2016-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2016-09-30",
-   "to": "2016-09-30",
+   "to": "2016-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2016-12-23",
-   "to": "2016-12-23",
+   "to": "2016-12-24",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2017-03-31",
-   "to": "2017-03-31",
+   "to": "2017-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2017-06-30",
-   "to": "2017-06-30",
+   "to": "2017-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2018-09-30",
-   "to": "2018-09-30",
+   "to": "2018-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2018-12-31",
-   "to": "2018-12-31",
+   "to": "2019-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-03-10",
-   "to": "2019-03-10",
+   "to": "2019-03-11",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-03-17",
-   "to": "2019-03-17",
+   "to": "2019-03-18",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-03-24",
-   "to": "2019-03-24",
+   "to": "2019-03-25",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-03-31",
-   "to": "2019-03-31",
+   "to": "2019-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-06-30",
-   "to": "2019-06-30",
+   "to": "2019-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-09-30",
-   "to": "2019-09-30",
+   "to": "2019-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-10-27",
-   "to": "2019-10-27",
+   "to": "2019-10-28",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2019-12-31",
-   "to": "2019-12-31",
+   "to": "2020-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-03-22",
-   "to": "2020-03-22",
+   "to": "2020-03-23",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-03-31",
-   "to": "2020-03-31",
+   "to": "2020-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-06-30",
-   "to": "2020-06-30",
+   "to": "2020-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-09-30",
-   "to": "2020-09-30",
+   "to": "2020-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-10-25",
-   "to": "2020-10-25",
+   "to": "2020-10-26",
    "why": "novol"
   },
   {
@@ -398,70 +398,70 @@
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2020-12-31",
-   "to": "2020-12-31",
+   "to": "2021-01-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-03-14",
-   "to": "2021-03-14",
+   "to": "2021-03-15",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-03-17",
-   "to": "2021-03-17",
+   "to": "2021-03-18",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-03-21",
-   "to": "2021-03-21",
+   "to": "2021-03-22",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-03-31",
-   "to": "2021-03-31",
+   "to": "2021-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-06-30",
-   "to": "2021-06-30",
+   "to": "2021-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-09-30",
-   "to": "2021-09-30",
+   "to": "2021-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-10-31",
-   "to": "2021-10-31",
+   "to": "2021-11-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-11-04",
-   "to": "2021-11-04",
+   "to": "2021-11-05",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2021-12-31",
-   "to": "2021-12-31",
+   "to": "2022-01-01",
    "why": "novol"
   },
   {
@@ -475,7 +475,7 @@
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-03-16",
-   "to": "2022-03-16",
+   "to": "2022-03-17",
    "why": "novol"
   },
   {
@@ -489,35 +489,35 @@
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-03-24",
-   "to": "2022-03-24",
+   "to": "2022-03-25",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-03-31",
-   "to": "2022-03-31",
+   "to": "2022-04-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-06-30",
-   "to": "2022-06-30",
+   "to": "2022-07-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-09-30",
-   "to": "2022-09-30",
+   "to": "2022-10-01",
    "why": "novol"
   },
   {
    "sym": "XAUUSD",
    "inst": "xauusd",
    "frm": "2022-10-30",
-   "to": "2022-10-30",
+   "to": "2022-10-31",
    "why": "novol"
   }
  ]
