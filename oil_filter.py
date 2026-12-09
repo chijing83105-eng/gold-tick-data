@@ -53,13 +53,20 @@ def main():
     for path in files:
         with open(path, newline="", encoding="utf-8", errors="replace") as fh:
             r = csv.reader(fh)
-            head = next(r)
+            try:
+                head = next(r)
+            except StopIteration:
+                print("  空文件，跳过:", os.path.basename(path), flush=True)
+                continue
+            if not head:
+                print("  无表头，跳过:", os.path.basename(path), flush=True)
+                continue
             idx = {c.strip(): i for i, c in enumerate(head)}
             need = ["timestamp", "askPrice", "bidPrice", "askVolume", "bidVolume"]
             miss = [c for c in need if c not in idx]
             if miss:
-                print("表头缺列", miss, "实际", head)
-                return 1
+                print("  表头缺列，跳过:", os.path.basename(path), miss, "实际", head, flush=True)
+                continue
             ti, ai, bi, avi, bvi = (idx[c] for c in need)
 
             cur_day = None
