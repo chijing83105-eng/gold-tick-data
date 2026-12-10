@@ -20,23 +20,19 @@
   "2026-12-08": {
    "date": "2026-12-08",
    "symbol": "LIGHTCMDUSD",
-   "ticks": 96025,
-   "hours_ok": 21,
+   "ticks": 104378,
+   "hours_ok": 24,
    "hours_nodata": 0,
-   "hours_fail": [
-    6,
-    19,
-    23
-   ],
+   "hours_fail": [],
    "first_tick": "2026-12-08 00:00:01.208",
-   "last_tick": "2026-12-08 21:59:47.268",
+   "last_tick": "2026-12-08 23:59:59.280",
    "open": 81.155,
-   "close": 82.304,
+   "close": 82.186,
    "low": 80.855,
    "high": 82.645,
    "avg_spread": 0.05,
-   "bytes": 633055,
-   "status": "partial"
+   "bytes": 690000,
+   "status": "done"
   },
   "2026-10-04": {
    "date": "2026-10-04",
@@ -590,12 +586,6 @@
    "file": "LIGHTCMDUSD_2026-09-28.csv.gz",
    "status": "unknown"
   },
-  "2026-08-11": {
-   "date": "2026-08-11",
-   "symbol": "LIGHTCMDUSD",
-   "file": "LIGHTCMDUSD_2026-08-11.csv.gz",
-   "status": "unknown"
-  },
   "2026-09-21": {
    "date": "2026-09-21",
    "symbol": "LIGHTCMDUSD",
@@ -643,14 +633,37 @@
    "symbol": "LIGHTCMDUSD",
    "file": "LIGHTCMDUSD_2026-10-20.csv.gz",
    "status": "unknown"
+  },
+  "2026-12-09": {
+   "date": "2026-12-09",
+   "symbol": "LIGHTCMDUSD",
+   "ticks": 96341,
+   "hours_ok": 19,
+   "hours_nodata": 0,
+   "hours_fail": [
+    0,
+    16,
+    19,
+    22,
+    23
+   ],
+   "first_tick": "2026-12-09 01:00:01.083",
+   "last_tick": "2026-12-09 21:59:58.885",
+   "open": 82.105,
+   "close": 82.366,
+   "low": 81.54,
+   "high": 83.37,
+   "avg_spread": 0.05,
+   "bytes": 636955,
+   "status": "partial"
   }
  },
  "symbol": "LIGHTCMDUSD",
- "updated_utc": "2026-12-09 18:01:45",
+ "updated_utc": "2026-12-10 19:32:37",
  "days_on_disk": 103,
- "ticks_total": 210011,
+ "ticks_total": 314705,
  "coverage": [
-  "2026-08-11",
-  "2026-12-08"
+  "2026-08-12",
+  "2026-12-09"
  ]
 }
