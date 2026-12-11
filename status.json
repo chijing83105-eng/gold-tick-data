@@ -39,33 +39,46 @@
   "2026-12-09": {
    "date": "2026-12-09",
    "symbol": "XAUUSD",
-   "ticks": 495999,
-   "hours_ok": 19,
+   "ticks": 604863,
+   "hours_ok": 24,
    "hours_nodata": 0,
-   "hours_fail": [
-    3,
-    4,
-    5,
-    7,
-    8
-   ],
+   "hours_fail": [],
    "first_tick": "2026-12-09 00:00:00.062",
    "last_tick": "2026-12-09 23:59:59.990",
    "open": 3752.46,
    "close": 3823.752,
    "low": 3717.695,
    "high": 3854.58,
-   "avg_spread": 0.5082,
-   "bytes": 3908721,
+   "avg_spread": 0.5024,
+   "bytes": 4743123,
+   "status": "done"
+  },
+  "2026-12-10": {
+   "date": "2026-12-10",
+   "symbol": "XAUUSD",
+   "ticks": 623293,
+   "hours_ok": 23,
+   "hours_nodata": 0,
+   "hours_fail": [
+    14
+   ],
+   "first_tick": "2026-12-10 00:00:00.094",
+   "last_tick": "2026-12-10 23:59:59.966",
+   "open": 3823.21,
+   "close": 3666.33,
+   "low": 3664.02,
+   "high": 3832.882,
+   "avg_spread": 0.5234,
+   "bytes": 4817859,
    "status": "partial"
   }
  },
  "symbol": "XAUUSD",
- "updated_utc": "2026-12-10 18:24:35",
- "days_on_disk": 3,
- "ticks_total": 1480641,
+ "updated_utc": "2026-12-11 19:32:31",
+ "days_on_disk": 4,
+ "ticks_total": 2212798,
  "coverage": [
   "2026-12-07",
-  "2026-12-09"
+  "2026-12-10"
  ]
 }
