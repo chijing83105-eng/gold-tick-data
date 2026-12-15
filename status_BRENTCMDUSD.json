@@ -564,14 +564,31 @@
    "avg_spread": 0.0505,
    "bytes": 576589,
    "status": "done"
+  },
+  "2026-12-14": {
+   "date": "2026-12-14",
+   "symbol": "BRENTCMDUSD",
+   "ticks": 66186,
+   "hours_ok": 24,
+   "hours_nodata": 0,
+   "hours_fail": [],
+   "first_tick": "2026-12-14 01:00:00.363",
+   "last_tick": "2026-12-14 21:59:39.849",
+   "open": 85.552,
+   "close": 84.543,
+   "low": 84.412,
+   "high": 86.215,
+   "avg_spread": 0.0504,
+   "bytes": 414930,
+   "status": "done"
   }
  },
  "symbol": "BRENTCMDUSD",
- "updated_utc": "2026-12-14 19:19:35",
- "days_on_disk": 85,
- "ticks_total": 394418,
+ "updated_utc": "2026-12-15 23:19:36",
+ "days_on_disk": 86,
+ "ticks_total": 460604,
  "coverage": [
   "2026-08-17",
-  "2026-12-11"
+  "2026-12-14"
  ]
 }
