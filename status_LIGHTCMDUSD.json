@@ -466,12 +466,6 @@
    "file": "LIGHTCMDUSD_2026-10-21.csv.gz",
    "status": "unknown"
   },
-  "2026-08-20": {
-   "date": "2026-08-20",
-   "symbol": "LIGHTCMDUSD",
-   "file": "LIGHTCMDUSD_2026-08-20.csv.gz",
-   "status": "unknown"
-  },
   "2026-10-19": {
    "date": "2026-10-19",
    "symbol": "LIGHTCMDUSD",
@@ -729,14 +723,31 @@
    "avg_spread": 0.0502,
    "bytes": 575194,
    "status": "done"
+  },
+  "2026-12-18": {
+   "date": "2026-12-18",
+   "symbol": "LIGHTCMDUSD",
+   "ticks": 82098,
+   "hours_ok": 24,
+   "hours_nodata": 0,
+   "hours_fail": [],
+   "first_tick": "2026-12-18 00:00:18.892",
+   "last_tick": "2026-12-18 21:59:53.301",
+   "open": 80.44,
+   "close": 81.093,
+   "low": 79.824,
+   "high": 81.55,
+   "avg_spread": 0.0502,
+   "bytes": 551022,
+   "status": "done"
   }
  },
  "symbol": "LIGHTCMDUSD",
- "updated_utc": "2026-12-18 10:03:31",
+ "updated_utc": "2026-12-19 10:02:11",
  "days_on_disk": 103,
- "ticks_total": 1002311,
+ "ticks_total": 1084409,
  "coverage": [
-  "2026-08-20",
-  "2026-12-17"
+  "2026-08-21",
+  "2026-12-18"
  ]
 }
