@@ -88,12 +88,6 @@
    "file": "LIGHTCMDUSD_2026-11-02.csv.gz",
    "status": "unknown"
   },
-  "2026-08-21": {
-   "date": "2026-08-21",
-   "symbol": "LIGHTCMDUSD",
-   "file": "LIGHTCMDUSD_2026-08-21.csv.gz",
-   "status": "unknown"
-  },
   "2026-10-29": {
    "date": "2026-10-29",
    "symbol": "LIGHTCMDUSD",
@@ -743,11 +737,11 @@
   }
  },
  "symbol": "LIGHTCMDUSD",
- "updated_utc": "2026-12-19 10:02:11",
- "days_on_disk": 103,
+ "updated_utc": "2026-12-20 09:41:11",
+ "days_on_disk": 102,
  "ticks_total": 1084409,
  "coverage": [
-  "2026-08-21",
+  "2026-08-23",
   "2026-12-18"
  ]
 }

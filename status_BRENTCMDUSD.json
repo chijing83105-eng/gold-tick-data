@@ -370,12 +370,6 @@
    "file": "BRENTCMDUSD_2026-10-13.csv.gz",
    "status": "unknown"
   },
-  "2026-08-21": {
-   "date": "2026-08-21",
-   "symbol": "BRENTCMDUSD",
-   "file": "BRENTCMDUSD_2026-08-21.csv.gz",
-   "status": "unknown"
-  },
   "2026-12-01": {
    "date": "2026-12-01",
    "symbol": "BRENTCMDUSD",
@@ -630,11 +624,11 @@
   }
  },
  "symbol": "BRENTCMDUSD",
- "updated_utc": "2026-12-19 09:33:36",
- "days_on_disk": 86,
+ "updated_utc": "2026-12-20 09:22:24",
+ "days_on_disk": 85,
  "ticks_total": 715365,
  "coverage": [
-  "2026-08-21",
+  "2026-08-24",
   "2026-12-18"
  ]
 }
