@@ -734,14 +734,31 @@
    "avg_spread": 0.0502,
    "bytes": 551022,
    "status": "done"
+  },
+  "2026-12-20": {
+   "date": "2026-12-20",
+   "symbol": "LIGHTCMDUSD",
+   "ticks": 862,
+   "hours_ok": 24,
+   "hours_nodata": 0,
+   "hours_fail": [],
+   "first_tick": "2026-12-20 23:00:00.865",
+   "last_tick": "2026-12-20 23:59:57.088",
+   "open": 81.087,
+   "close": 81.16,
+   "low": 80.894,
+   "high": 81.218,
+   "avg_spread": 0.0505,
+   "bytes": 6513,
+   "status": "done"
   }
  },
  "symbol": "LIGHTCMDUSD",
- "updated_utc": "2026-12-20 09:41:11",
- "days_on_disk": 102,
- "ticks_total": 1084409,
+ "updated_utc": "2026-12-21 11:22:22",
+ "days_on_disk": 103,
+ "ticks_total": 1085271,
  "coverage": [
   "2026-08-23",
-  "2026-12-18"
+  "2026-12-20"
  ]
 }
