@@ -262,27 +262,25 @@
   "2026-12-24": {
    "date": "2026-12-24",
    "symbol": "XAUUSD",
-   "ticks": 264813,
-   "hours_ok": 23,
+   "ticks": 274104,
+   "hours_ok": 24,
    "hours_nodata": 0,
-   "hours_fail": [
-    9
-   ],
+   "hours_fail": [],
    "first_tick": "2026-12-24 00:00:00.094",
    "last_tick": "2026-12-24 18:43:59.952",
    "open": 3617.03,
    "close": 3636.495,
    "low": 3606.465,
-   "high": 3662.125,
-   "avg_spread": 0.5351,
-   "bytes": 2016061,
-   "status": "partial"
+   "high": 3662.885,
+   "avg_spread": 0.5329,
+   "bytes": 2086142,
+   "status": "done"
   }
  },
  "symbol": "XAUUSD",
- "updated_utc": "2026-12-25 10:00:58",
+ "updated_utc": "2026-12-26 09:41:58",
  "days_on_disk": 16,
- "ticks_total": 6521315,
+ "ticks_total": 6530606,
  "coverage": [
   "2026-12-07",
   "2026-12-24"
