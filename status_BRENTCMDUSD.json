@@ -226,12 +226,6 @@
    "file": "BRENTCMDUSD_2026-09-15.csv.gz",
    "status": "unknown"
   },
-  "2026-08-31": {
-   "date": "2026-08-31",
-   "symbol": "BRENTCMDUSD",
-   "file": "BRENTCMDUSD_2026-08-31.csv.gz",
-   "status": "unknown"
-  },
   "2026-09-28": {
    "date": "2026-09-28",
    "symbol": "BRENTCMDUSD",
@@ -663,34 +657,44 @@
   "2026-12-28": {
    "date": "2026-12-28",
    "symbol": "BRENTCMDUSD",
-   "ticks": 50706,
-   "hours_ok": 18,
+   "ticks": 69680,
+   "hours_ok": 24,
    "hours_nodata": 0,
-   "hours_fail": [
-    1,
-    4,
-    7,
-    11,
-    12,
-    18
-   ],
-   "first_tick": "2026-12-28 02:00:01.267",
+   "hours_fail": [],
+   "first_tick": "2026-12-28 01:00:00.334",
    "last_tick": "2026-12-28 21:59:58.340",
-   "open": 87.915,
+   "open": 87.377,
    "close": 88.093,
-   "low": 87.195,
-   "high": 88.955,
+   "low": 87.125,
+   "high": 89.43,
    "avg_spread": 0.0502,
-   "bytes": 330377,
-   "status": "partial"
+   "bytes": 452607,
+   "status": "done"
+  },
+  "2026-12-29": {
+   "date": "2026-12-29",
+   "symbol": "BRENTCMDUSD",
+   "ticks": 71635,
+   "hours_ok": 24,
+   "hours_nodata": 0,
+   "hours_fail": [],
+   "first_tick": "2026-12-29 01:00:01.170",
+   "last_tick": "2026-12-29 21:59:51.116",
+   "open": 88.044,
+   "close": 86.953,
+   "low": 86.794,
+   "high": 89.17,
+   "avg_spread": 0.0502,
+   "bytes": 481461,
+   "status": "done"
   }
  },
  "symbol": "BRENTCMDUSD",
- "updated_utc": "2026-12-29 11:47:01",
+ "updated_utc": "2026-12-30 10:45:09",
  "days_on_disk": 85,
- "ticks_total": 1041687,
+ "ticks_total": 1132296,
  "coverage": [
-  "2026-08-31",
-  "2026-12-28"
+  "2026-09-01",
+  "2026-12-29"
  ]
 }
